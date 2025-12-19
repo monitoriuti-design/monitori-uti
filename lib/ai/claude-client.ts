@@ -72,5 +72,16 @@ Retorne APENAS JSON válido.`,
 
   const text = textContent.text;
   const jsonMatch = text.match(/\{[\s\S]*\}/);
-  return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+  
+  if (!jsonMatch) {
+    console.error("No JSON found in Claude response:", text);
+    return null;
+  }
+
+  try {
+    return JSON.parse(jsonMatch[0]);
+  } catch (err) {
+    console.error("Failed to parse JSON from Claude:", jsonMatch[0], err);
+    return null;
+  }
 }
