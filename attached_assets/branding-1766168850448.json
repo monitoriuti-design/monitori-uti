@@ -1,0 +1,127 @@
+{
+  "colorScheme": "dark",
+  "fonts": [
+    {
+      "family": "ui-sans-serif",
+      "count": 81
+    },
+    {
+      "family": "system-ui",
+      "count": 81
+    },
+    {
+      "family": "sans-serif",
+      "count": 81
+    },
+    {
+      "family": "Apple Color Emoji",
+      "count": 81
+    },
+    {
+      "family": "Segoe UI Emoji",
+      "count": 81
+    },
+    {
+      "family": "Segoe UI Symbol",
+      "count": 81
+    },
+    {
+      "family": "Noto Color Emoji",
+      "count": 81
+    },
+    {
+      "family": "__Inter_fa2f99",
+      "count": 76
+    },
+    {
+      "family": "__Inter_Fallback_fa2f99",
+      "count": 76
+    },
+    {
+      "family": "__esbuild_6b67ff",
+      "count": 5
+    }
+  ],
+  "colors": {
+    "primary": "#00E599",
+    "accent": "#00120C",
+    "background": "#000000",
+    "textPrimary": "#000000",
+    "link": "#00120C"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "__Inter_fa2f99",
+      "heading": "__esbuild_6b67ff"
+    },
+    "fontStacks": {
+      "body": [
+        "__Inter_fa2f99",
+        "__Inter_Fallback_fa2f99",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "heading": [
+        "__esbuild_6b67ff",
+        "__esbuild_Fallback_6b67ff",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "paragraph": [
+        "__Inter_fa2f99",
+        "__Inter_Fallback_fa2f99",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ]
+    },
+    "fontSizes": {
+      "h1": "72px",
+      "h2": "64px",
+      "body": "12px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "8px"
+  },
+  "components": {},
+  "images": {
+    "logo": null,
+    "favicon": "File saved at: attached_assets/favicon.png",
+    "ogImage": "File saved at: attached_assets/ogImage.jpg"
+  },
+  "__framework_hints": [],
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "confidence": 0
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}
