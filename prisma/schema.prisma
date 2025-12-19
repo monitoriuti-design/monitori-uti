@@ -8,25 +8,39 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String
-  role      String   @default("medico")
-  createdAt DateTime @default(now()) @map("created_at")
-  shifts    Shift[]
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  name          String
+  role          String   @default("medico")
+  tier          String   @default("PROFESSIONAL")
+  crm           String?
+  institution   String?
+  totalPoints   Int      @default(0) @map("total_points")
+  currentStreak Int      @default(0) @map("current_streak")
+  maxStreak     Int      @default(0) @map("max_streak")
+  level         String   @default("NOVATO")
+  createdAt     DateTime @default(now()) @map("created_at")
+  shifts        Shift[]
+  goals         Goal[]
+  badges        UserBadge[]
+  pointLogs     PointLog[]
 
   @@map("users")
 }
 
 model Shift {
-  id          String    @id @default(cuid())
-  userId      Int       @map("user_id")
-  user        User      @relation(fields: [userId], references: [id])
-  status      String    @default("IN_PROGRESS")
-  entrySource String?   @map("entry_source")
-  startedAt   DateTime  @default(now()) @map("started_at")
-  endedAt     DateTime? @map("ended_at")
-  documents   Document[]
+  id            String    @id @default(cuid())
+  userId        Int       @map("user_id")
+  user          User      @relation(fields: [userId], references: [id])
+  status        String    @default("IN_PROGRESS")
+  entrySource   String?   @map("entry_source")
+  startedAt     DateTime  @default(now()) @map("started_at")
+  endedAt       DateTime? @map("ended_at")
+  totalPoints   Int       @default(0) @map("total_points")
+  goalsComplete Int       @default(0) @map("goals_complete")
+  goalsTotal    Int       @default(0) @map("goals_total")
+  documents     Document[]
+  goals         Goal[]
 
   @@map("shifts")
 }
@@ -65,4 +79,59 @@ model ParsedData {
   parsedAt   DateTime @default(now()) @map("parsed_at")
 
   @@map("parsed_data")
+}
+
+model Goal {
+  id          String    @id @default(cuid())
+  userId      Int       @map("user_id")
+  user        User      @relation(fields: [userId], references: [id])
+  shiftId     String    @map("shift_id")
+  shift       Shift     @relation(fields: [shiftId], references: [id])
+  patientId   Int?      @map("patient_id")
+  category    String
+  title       String
+  description String?
+  points      Int       @default(20)
+  status      String    @default("PENDING")
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@map("goals")
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String
+  icon        String
+  category    String
+  rarity      String      @default("COMMON")
+  requirement Json
+  users       UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  badgeId   String   @map("badge_id")
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt  DateTime @default(now()) @map("earned_at")
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+model PointLog {
+  id        String   @id @default(cuid())
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  points    Int
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("point_logs")
 }

@@ -1,0 +1,121 @@
+{
+  "conhecimento_evolucoes_uti": {
+    "meta": {
+      "versao": "2.0",
+      "data": "2024-12-18",
+      "proposito": "Base de conhecimento para extração e geração de evoluções médicas de UTI brasileira",
+      "autor": "Desenvolvido através de análise de evoluções reais de UTI brasileira",
+      "contexto": "Este arquivo contém aprendizados extraídos de evoluções reais do HGCA e Hospital Ana Nery"
+    },
+    "principios_fundamentais": {
+      "regra_ouro": "NUNCA INVENTE INFORMAÇÕES. Só descreva o que está nos dados fornecidos.",
+      "estilo": "Objetivo, técnico, direto, sem floreios. Estilo de prontuário real de UTI brasileira.",
+      "estrutura": "Sempre por sistemas: NEURO, ACV, AR, INFECTO, TGI, TGU, EXT",
+      "temporal": "Sempre descrever evolução temporal: valor anterior → valor atual",
+      "coerencia": "Tudo deve ser coerente: sinais vitais, labs, balanço hídrico, medicações"
+    },
+    "estrutura_extracao": {
+      "identificacao": {
+        "campos": ["nome_paciente", "leito", "data_admissao", "dias_internacao", "diagnosticos"]
+      },
+      "lista_problemas": {
+        "formato": "P1. PROBLEMA PRINCIPAL\n    Detalhes adicionais\nP2. SEGUNDO PROBLEMA",
+        "campos": ["problemas"]
+      },
+      "sistemas": {
+        "NEURO": {
+          "campos": ["sedacao", "rass", "glasgow", "pupilas", "deficit_focal", "convulsoes", "analgesia"],
+          "abreviacoes": ["RASS", "ECG", "Glasgow", "PIFR", "MOE", "RCP", "RCM"]
+        },
+        "ACV": {
+          "campos": ["estabilidade", "dva_nome", "dva_dose", "pa", "pam", "fc", "ritmo", "ausculta", "sangramento"],
+          "abreviacoes": ["DVA", "PAM", "FC", "PA", "BRNF", "SS", "CH"]
+        },
+        "AR": {
+          "campos": ["via_aerea", "modo_vm", "fio2", "peep", "saturacao", "ausculta", "secrecao"],
+          "abreviacoes": ["VM", "TOT", "TQT", "VE", "AA", "PSV", "PCV", "PEEP", "FiO2", "SatO2", "MVBD", "RA"]
+        },
+        "INFECTO": {
+          "campos": ["temperatura", "temp_max", "atb_em_uso", "atb_dia", "foco", "pcr", "leucocitos", "culturas"],
+          "abreviacoes": ["ATB", "DI", "PCR", "HMC", "URC", "ST"]
+        },
+        "TGI": {
+          "campos": ["dieta_via", "dieta_aceitacao", "glicemia", "abdome", "rha", "dejecoes"],
+          "abreviacoes": ["SNE", "SOE", "GTT", "RHA"]
+        },
+        "TGU": {
+          "campos": ["diurese_via", "diurese_volume", "creatinina", "ureia", "potassio", "sodio", "balanco_hidrico"],
+          "abreviacoes": ["SVD", "DU", "BH", "IRA", "KDIGO", "Cr", "K"]
+        },
+        "EXT": {
+          "campos": ["perfusao", "temperatura_ext", "edema", "tec", "panturrilhas", "curativos"],
+          "abreviacoes": ["TEC", "MMII", "MMSS"]
+        }
+      },
+      "dispositivos": {
+        "campos": ["cvc", "pami", "sne", "svd", "tqt", "tot", "drenos", "outros"]
+      },
+      "profilaxias": {
+        "campos": ["tev", "ulcera_estresse", "lamg"],
+        "abreviacoes": ["TEV", "UC", "LAMG"]
+      },
+      "laboratorio": {
+        "campos": ["data", "hemoglobina", "hematocrito", "leucocitos", "plaquetas", "creatinina", "ureia", "sodio", "potassio", "pcr", "lactato", "gasometria"]
+      },
+      "medicacoes": {
+        "campos": ["nome", "dose", "via", "frequencia"],
+        "abreviacoes": ["EV", "VO", "SNE", "8/8h", "12/12h", "6/6h"]
+      }
+    },
+    "alertas_criticos": {
+      "hipercalemia": {"valor": "K > 6,0 mEq/L", "mensagem": "HIPERCALEMIA GRAVE - Risco de arritmia"},
+      "ira": {"valor": "Cr >2x basal ou >2,0", "mensagem": "IRA KDIGO 2/3 - Considerar diálise"},
+      "leucocitose_desvio": {"valor": "Leucócitos >15.000 E bastões >5%", "mensagem": "LEUCOCITOSE COM DESVIO - Infecção grave"},
+      "febre_alta": {"valor": "T >38,5°C", "mensagem": "FEBRE ALTA - Investigar foco"},
+      "hipotensao": {"valor": "PAM <65 mmHg", "mensagem": "HIPOTENSÃO - Choque?"},
+      "hipoxemia": {"valor": "SatO2 <90%", "mensagem": "HIPOXEMIA - Ajustar VM"},
+      "hiperglicemia": {"valor": "Glicemia >250 mg/dl", "mensagem": "HIPERGLICEMIA GRAVE"},
+      "hipoglicemia": {"valor": "Glicemia <70 mg/dl", "mensagem": "HIPOGLICEMIA - Corrigir imediatamente"},
+      "anemia_grave": {"valor": "Hb <7,0 g/dl", "mensagem": "ANEMIA GRAVE - Considerar hemotransfusão"},
+      "plaquetopenia": {"valor": "Plaquetas <50.000", "mensagem": "PLAQUETOPENIA GRAVE - Risco hemorrágico"}
+    },
+    "novos_padroes_v2": {
+      "numeracao_problemas": {
+        "formato": "P1. PROBLEMA\nP2. PROBLEMA",
+        "exemplo": "P1. HEMORRAGIA SUBARACNOIDE\nP2. HIPERTENSÃO ARTERIAL SISTÊMICA"
+      },
+      "sub_informacoes_indentadas": {
+        "formato": "P2. PROBLEMA\n    DETALHE",
+        "exemplo": "P2. PNEUMONIA ASSOCIADA À VENTILAÇÃO MECÂNICA\n    ISOLAMENTO ACINETO MDR ST"
+      },
+      "multiplas_admissoes": {
+        "formato": "# ADM [UNIDADE] (data): descrição",
+        "exemplo": "# ADM HGCA (11/11): descrição\n# ADM UTI 4 (18/11): descrição"
+      },
+      "glasgow_detalhado": {
+        "formato": "ECG X (AOX RVX RMX)",
+        "exemplo": "ECG 14 (AO4 RV4 RM6)"
+      },
+      "medicacoes_por_sistema": {
+        "formato": "SISTEMA: descrição. EM USO DE MEDICAÇÃO DOSE",
+        "exemplo": "ACV: estável. EM USO DE ANLODIPINO 10MG/DIA"
+      },
+      "laboratorio_multi_data": {
+        "formato": "LAB (data): valores",
+        "exemplo": "LAB (12/12): HB 10,9 | HT 32,1\nLAB (15/12): HB 9,7 | HT 28,7"
+      },
+      "intercorrencias_timestamp": {
+        "formato": "EM DD/MM ÀS HHH: descrição",
+        "exemplo": "EM 16/12 ÀS 22H PACIENTE APRESENTA FIBRILAÇÃO ATRIAL"
+      },
+      "profilaxias_abreviadas": {
+        "formato": "PROF: itens",
+        "exemplo": "PROF: LAMG + UC + ESTATINA"
+      },
+      "dve_nivel": {
+        "formato": "EM USO DE DVE NIVELADA EM XmmHg",
+        "exemplo": "EM USO DE DVE NIVELADA EM 10MMHG"
+      }
+    }
+  }
+}

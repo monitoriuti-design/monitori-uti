@@ -1,0 +1,571 @@
+{
+  "conhecimento_evolucoes_uti": {
+    "meta": {
+      "versao": "1.0",
+      "data": "2025-12-09",
+      "proposito": "Base de conhecimento para geração de evoluções médicas de UTI brasileira",
+      "autor": "Desenvolvido através de análise de evoluções reais de UTI brasileira",
+      "contexto": "Este arquivo contém aprendizados extraídos de evoluções reais do HGCA e Hospital Ana Nery"
+    },
+    "principios_fundamentais": {
+      "regra_ouro": "NUNCA INVENTE INFORMAÇÕES. Só descreva o que está nos dados fornecidos.",
+      "estilo": "Objetivo, técnico, direto, sem floreios. Estilo de prontuário real de UTI brasileira.",
+      "estrutura": "Sempre por sistemas: NEURO, ACV, AR, INFECTO, TGI, TGU, EXT",
+      "temporal": "Sempre descrever evolução temporal: valor anterior → valor atual",
+      "coerencia": "Tudo deve ser coerente: sinais vitais, labs, balanço hídrico, medicações"
+    },
+    "estilo_escrita": {
+      "caracteristicas": [
+        "Frases curtas e objetivas",
+        "Linguagem técnica médica",
+        "Abreviações padronizadas brasileiras",
+        "Foco em achados clinicamente relevantes",
+        "Sem verbosidade ou descrições genéricas",
+        "Sempre: ESTADO ATUAL → TENDÊNCIA → CONDUTA"
+      ],
+      "abreviacoes_obrigatorias": {
+        "neurológico": [
+          "RASS",
+          "ECG",
+          "Glasgow",
+          "PIFR",
+          "MOE",
+          "RCP",
+          "RCM"
+        ],
+        "cardiovascular": [
+          "DVA",
+          "PAM",
+          "FC",
+          "PA",
+          "BRNF",
+          "SS",
+          "CH"
+        ],
+        "respiratorio": [
+          "VM",
+          "TOT",
+          "TQT",
+          "VE",
+          "AA",
+          "PSV",
+          "PCV",
+          "PEEP",
+          "FiO2",
+          "SatO2",
+          "MVBD",
+          "RA"
+        ],
+        "infeccioso": [
+          "ATB",
+          "DI",
+          "PCR",
+          "HMC",
+          "URC",
+          "ST"
+        ],
+        "renal": [
+          "SVD",
+          "DU",
+          "BH",
+          "IRA",
+          "KDIGO",
+          "Cr",
+          "K"
+        ],
+        "medicacoes": [
+          "EV",
+          "VO",
+          "SNE",
+          "8/8h",
+          "12/12h",
+          "6/6h"
+        ],
+        "dispositivos": [
+          "CVC",
+          "PAMi",
+          "SNE",
+          "GTT",
+          "dreno"
+        ],
+        "profilaxias": [
+          "TEV",
+          "UC",
+          "LAMG"
+        ]
+      },
+      "frases_modelo": {
+        "neuro": [
+          "Vigil, contactante, ECG 15",
+          "Sedado com propofol, RASS -3",
+          "Despertar satisfatório, obedecendo comandos",
+          "PIFR, sem estigmas de crise convulsiva",
+          "Pupilas isocóricas e fotorreagentes",
+          "MOE preservada, sem déficits focais"
+        ],
+        "cardiovascular": [
+          "Hemodinamicamente estável, sem DVA",
+          "Em uso de noradrenalina 0,2mcg/kg/min",
+          "Normocárdico, ritmo sinusal",
+          "BRNF em 2T, sem sopros",
+          "Não exterioriza sangramentos",
+          "PA tendendo à hipotensão"
+        ],
+        "respiratorio": [
+          "Em VM via TOT, modo PSV",
+          "Parâmetros mínimos, boa saturimetria",
+          "MVBD sem RA",
+          "Em VE em AA, sem desconforto",
+          "Padrão respiratório confortável",
+          "Secreção traqueal purulenta em moderada quantidade"
+        ],
+        "infeccioso": [
+          "Afebril, sem uso de ATB",
+          "Subfebril (máx 37,5°C)",
+          "Febril (máx 38,5°C), PCR em elevação",
+          "Em uso de meropenem DI 02/11",
+          "Aguardo culturas pendentes"
+        ]
+      }
+    },
+    "estrutura_sistemas": {
+      "NEURO": {
+        "ordem_elementos": [
+          "1. Sedação (se houver: nome do sedativo, RASS)",
+          "2. Nível consciência (Glasgow ou ECG)",
+          "3. Resposta a comandos",
+          "4. Pupilas (se relevante)",
+          "5. PIFR / estigmas de crise",
+          "6. Déficits focais (se houver)",
+          "7. Analgesia em uso",
+          "8. Tendência (melhora/piora/estável)"
+        ],
+        "exemplos_reais": [
+          "Sedada com midazolam 2mg/kg/h, RASS -4. PIFR, sem estigmas de crise convulsiva. Pupilas midriáticas, simétricas.",
+          "Vigil, contactante, colaborativo. ECG 15. PIFR, sem déficits focais. MOE preservada.",
+          "Desligada sedação às 12h. ECG 8 (AO2 RV2 RM4), ainda torporoso. PIFR."
+        ]
+      },
+      "ACV": {
+        "ordem_elementos": [
+          "1. Estabilidade hemodinâmica",
+          "2. Uso de DVA (nome, dose, tendência)",
+          "3. PA e PAM",
+          "4. FC e ritmo",
+          "5. Ausculta cardíaca",
+          "6. Sangramentos"
+        ],
+        "padroes_dvas": {
+          "estavel_sem_dva": "Hemodinamicamente estável, duplo produto controlado, sem uso de DVA.",
+          "com_dva_baixa": "Hemodinamicamente compensado às custas de noradrenalina 0,15mcg/kg/min.",
+          "desmame_dva": "Noradrenalina desmamada no período (0,3 → 0 mcg/kg/min).",
+          "piora": "Instabilidade hemodinâmica, necessidade de aumento de DVA (0,1 → 0,3 mcg/kg/min)."
+        },
+        "exemplos_reais": [
+          "Hemodinamicamente estável, sem DVA. Normocárdico, ritmo sinusal. BRNF em 2T SS. Não exterioriza sangramentos.",
+          "Hemodinamicamente compensado com noradrenalina 0,2mcg/kg/min. PAM 70-75mmHg. Normocárdico.",
+          "Instabilidade hemodinâmica, introduzida noradrenalina 0,1mcg/kg/min. PA 85x50mmHg, PAM 62mmHg."
+        ]
+      },
+      "AR": {
+        "ordem_elementos": [
+          "1. Via aérea (VE, TOT, TQT)",
+          "2. Modo ventilatório (se VM)",
+          "3. Parâmetros (FiO2, PEEP, PSV/PCV)",
+          "4. Padrão respiratório",
+          "5. Saturação",
+          "6. Ausculta pulmonar",
+          "7. Secreção (se relevante)"
+        ],
+        "padroes_ventilacao": {
+          "ve_aa": "Em VE em AA, sem desconforto, mantendo boa saturimetria. MVBD sem RA.",
+          "vm_psv": "Em VM via TOT, modo PSV 10/5, FiO2 40%, confortável, SatO2 95-98%. MVBD sem RA.",
+          "vm_pcv": "Em VM via TOT, modo PCV, PEEP 8, FiO2 50%, bem acoplado. MVBD, crepitações bibasais.",
+          "tqt": "Em VM via TQT (16/10), modo PSV, parâmetros mínimos, confortável."
+        },
+        "exemplos_reais": [
+          "Em VE em AA, sem desconforto respiratório. Padrão respiratório confortável, SatO2 96%. MVBD sem RA.",
+          "Em VM via TOT (30/10), modo PSV 10/5, FiO2 35%, bem adaptado. Boa saturimetria. MVBD sem RA.",
+          "Em VM via TQT, modo PSV 8/5, FiO2 30%, confortável. Secreção traqueal clara em pequena quantidade."
+        ]
+      },
+      "INFECTO": {
+        "ordem_elementos": [
+          "1. Temperatura (afebril/subfebril/febril + máxima)",
+          "2. ATB em uso (nome + DI + indicação)",
+          "3. Foco infeccioso",
+          "4. PCR (se disponível)",
+          "5. Leucócitos/desvio (se disponível)",
+          "6. Culturas (pendentes ou resultados)"
+        ],
+        "padroes_febre": {
+          "afebril": "Afebril",
+          "subfebril": "Subfebril (máx 37,5°C)",
+          "febril": "Febril (máx 38,5°C)",
+          "pico_febril": "Pico febril às 14h (39,2°C)"
+        },
+        "padroes_atb": {
+          "sem_atb": "Afebril, sem uso de ATB, sem sinais de infecção.",
+          "atb_profilatico": "Em uso de cefazolina profilática (DI 08/11) pós-operatório.",
+          "atb_terapeutico": "Em uso de meropenem (DI 02/11) + vancomicina (DI 03/11) para choque séptico de foco pulmonar.",
+          "aguarda_cultura": "Aguardo culturas (HMC + ST) coletadas em 07/11."
+        },
+        "exemplos_reais": [
+          "Afebril, sem uso de ATB, sem sinais infecciosos.",
+          "Subfebril (máx 37,2°C), em uso de tazocin (DI 08/11) para PAVM. PCR 61. Aguardo culturas.",
+          "Febril (máx 38,8°C), meropenem D15 + vancomicina D8 para sepse de foco pulmonar. PCR em queda (240 → 185)."
+        ]
+      },
+      "TGI": {
+        "ordem_elementos": [
+          "1. Dieta (via, volume, aceitação)",
+          "2. Glicemias (padrão e valores)",
+          "3. Abdome (inspeção, palpação, RHA)",
+          "4. Dejeções"
+        ],
+        "padroes_dieta": {
+          "sne": "Dieta via SNE com boa aceitação.",
+          "soe": "Dieta via SOE (passada em 07/11 por endoscopia).",
+          "oral": "Dieta via oral com boa aceitação.",
+          "zero": "Dieta zero"
+        },
+        "padroes_glicemia": {
+          "controlada": "Glicemias controladas",
+          "escape": "Glicemias com escapes (máx 210mg/dl), ajustada NPH",
+          "hiperglicemia": "Hiperglicemia persistente (250-320mg/dl), em uso de insulina regular",
+          "hipoglicemia": "Hipoglicemia em 06/11 (45mg/dl), corrigida"
+        },
+        "exemplos_reais": [
+          "Dieta via SNE com boa aceitação. Glicemias controladas. Abdome flácido, RHA+, indolor. Dejeções presentes.",
+          "Dieta via oral. Glicemias com escapes, ajustada NPH. Abdome globoso às custas de PA, sem IP. Sem dejeções.",
+          "Dieta zero para procedimento. Abdome flácido, indolor, sem IP."
+        ]
+      },
+      "TGU": {
+        "ordem_elementos": [
+          "1. Diurese (volume, via, aspecto)",
+          "2. Função renal (Cr, ureia, tendência)",
+          "3. Eletrólitos (Na, K, alterações)",
+          "4. Balanço hídrico (se relevante)"
+        ],
+        "padroes_diurese": {
+          "boa": "Diurese via SVD em bom fluxo e aspecto",
+          "oliguria": "Oligúria (300ml/24h)",
+          "anuria": "Anúria, em preparo para hemodiálise"
+        },
+        "padroes_funcao_renal": {
+          "preservada": "Função renal preservada (Cr 0,8)",
+          "ira_leve": "IRA KDIGO 1 (Cr 1,2 → 1,8)",
+          "ira_moderada": "IRA KDIGO 2 (Cr 0,8 → 2,4)",
+          "ira_grave": "IRA KDIGO 3 (Cr 3,5, oligúria)"
+        },
+        "exemplos_reais": [
+          "Diurese via SVD em bom fluxo e aspecto. Função renal preservada (Cr 0,8, ureia 45).",
+          "Diurese baixa (400ml/24h). IRA KDIGO 2 (Cr 0,9 → 2,0). K 6,3 corrigido com insulina + glicose.",
+          "Oligúria persistente. IRA KDIGO 3 (Cr 3,2). Realizada HD em 07/11 sem intercorrências."
+        ]
+      },
+      "EXT": {
+        "ordem_elementos": [
+          "1. Temperatura/perfusão",
+          "2. Edema",
+          "3. TEC",
+          "4. Panturrilhas",
+          "5. Lesões/curativos/drenos específicos"
+        ],
+        "padroes_padrao": {
+          "normal": "Extremidades quentes, bem perfundidas, sem edemas. TEC <3s. Panturrilhas livres.",
+          "edema": "Extremidades quentes, edema 2+/4+ em MMII. TEC <3s.",
+          "ma_perfusao": "Extremidades frias, má perfusão periférica. TEC 5s."
+        },
+        "exemplos_reais": [
+          "Extremidades quentes, bem perfundidas, sem edemas. TEC <3s. Panturrilhas livres.",
+          "Quentes e bem perfundidas. Edema 1+/4+ em MMII. TEC <3s. Panturrilhas livres.",
+          "Extremidades aquecidas. Curativo em MSE limpo e seco. Fixador externo sem sinais flogísticos."
+        ]
+      }
+    },
+    "padroes_temporais": {
+      "descricao": "Como descrever evolução temporal de valores",
+      "formatos": {
+        "melhora": "Cr 2,4 → 1,8 nas últimas 24h (melhora de função renal)",
+        "piora": "PCR 61 → 185 (piora de marcadores inflamatórios)",
+        "estavel": "Mantém Hb estável em 9,0-9,5",
+        "normalizacao": "K 6,3 → 4,1 após correção",
+        "tendencia": "PA tendendo à hipertensão (140-160x80-90mmHg)",
+        "oscilacao": "Glicemias oscilando entre 80-250mg/dl"
+      },
+      "exemplos_contextualizados": [
+        "Noradrenalina em desmame (0,3 → 0,1 mcg/kg/min) com manutenção de PAM >65mmHg",
+        "Melhora de função renal (Cr 2,0 → 1,2) com aumento de diurese (300 → 800ml/24h)",
+        "Piora de padrão inflamatório (PCR 30 → 180, leucócitos 8.000 → 18.000 com 15% bastões)",
+        "Desmame ventilatório progressivo (PSV 15/8 → 10/5, FiO2 60% → 35%)"
+      ]
+    },
+    "alertas_criticos": {
+      "descricao": "Situações que SEMPRE devem gerar alerta",
+      "criterios": {
+        "hipercalemia": {
+          "valor": "K > 6,0 mEq/L",
+          "alerta": "⚠️ HIPERCALEMIA GRAVE - Risco de arritmia",
+          "exemplo_evolucao": "K 6,3 (CRÍTICO), realizada correção com insulina regular + glicose hipertônica"
+        },
+        "ira": {
+          "kdigo_2": "Cr >2x basal ou >2,0",
+          "kdigo_3": "Cr >3x basal ou >3,0 ou oligúria <0,3ml/kg/h",
+          "alerta": "⚠️ IRA KDIGO 2/3 - Considerar diálise",
+          "exemplo_evolucao": "IRA KDIGO 2 (Cr 0,8 → 2,4 em 48h), oligúria 350ml/24h"
+        },
+        "leucocitose_desvio": {
+          "criterio": "Leucócitos >15.000 E bastões >5%",
+          "alerta": "⚠️ LEUCOCITOSE COM DESVIO - Infecção grave",
+          "exemplo_evolucao": "Leucocitose 21.000 com desvio à esquerda (18% bastões), PCR 330"
+        },
+        "febre_alta": {
+          "valor": "T >38,5°C",
+          "alerta": "⚠️ FEBRE ALTA - Investigar foco",
+          "exemplo_evolucao": "Pico febril às 14h (39,2°C), solicitadas culturas"
+        },
+        "hipotensao": {
+          "valor": "PAM <65 mmHg",
+          "alerta": "⚠️ HIPOTENSÃO - Choque?",
+          "exemplo_evolucao": "PAM 58mmHg, introduzida noradrenalina 0,15mcg/kg/min"
+        },
+        "hipoxemia": {
+          "valor": "SatO2 <90%",
+          "alerta": "⚠️ HIPOXEMIA - Ajustar VM",
+          "exemplo_evolucao": "Dessaturação (SatO2 85%), aumentada FiO2 para 60%"
+        },
+        "hiperglicemia": {
+          "valor": "Glicemia >250 mg/dl",
+          "alerta": "⚠️ HIPERGLICEMIA GRAVE",
+          "exemplo_evolucao": "Hiperglicemia persistente (280-350mg/dl), ajustada NPH e regular"
+        },
+        "hipoglicemia": {
+          "valor": "Glicemia <70 mg/dl",
+          "alerta": "⚠️ HIPOGLICEMIA - Corrigir imediatamente",
+          "exemplo_evolucao": "Hipoglicemia (45mg/dl às 06h), corrigida com glicose 50%"
+        },
+        "anemia_grave": {
+          "valor": "Hb <7,0 g/dl",
+          "alerta": "⚠️ ANEMIA GRAVE - Considerar hemotransfusão",
+          "exemplo_evolucao": "Anemia grave (Hb 6,2), indicada e realizada hemotransfusão de 2 CH"
+        },
+        "plaquetopenia": {
+          "valor": "Plaquetas <50.000",
+          "alerta": "⚠️ PLAQUETOPENIA GRAVE - Risco hemorrágico",
+          "exemplo_evolucao": "Plaquetopenia (32.000), suspensa profilaxia de TEV"
+        }
+      }
+    },
+    "contextos_clinicos_comuns": {
+      "pos_operatorio": {
+        "primeiras_24h": {
+          "descricao": "Primeira evolução pós-operatória",
+          "elementos_obrigatorios": [
+            "Tipo de cirurgia e data",
+            "Intercorrências intraoperatórias",
+            "Sangramento estimado",
+            "Volume de cristaloide",
+            "Débito urinário intraop",
+            "Uso de DVA (sim/não, qual, dose)",
+            "Sedação atual",
+            "Drenos (tipo, localização, débito inicial)"
+          ],
+          "exemplo": "RECEBO PACIENTE DO CC EM POI DE COLECISTECTOMIA (08/11). PROCEDIMENTO DITO SEM INTERCORRÊNCIAS, SANGRAMENTO ~200ML, INFUSÃO DE 1500ML SRL, DU 400ML. SEM NECESSIDADE DE DVA. ADMITO SEDADO COM PROPOFOL, RASS -2. HEMODINAMICAMENTE ESTÁVEL. DRENO DE BLAKE EM HCD COM DÉBITO SEROHEMÁTICO 50ML."
+        },
+        "evolutivo": {
+          "descricao": "Dias seguintes ao pós-operatório",
+          "focos": [
+            "Desmame de sedação/DVA",
+            "Débito de drenos",
+            "Sinais de complicações (febre, leucocitose, dor)",
+            "Retorno de função intestinal",
+            "Critérios de alta da UTI"
+          ]
+        }
+      },
+      "choque_septico": {
+        "elementos_chave": [
+          "Foco infeccioso (suspeito ou confirmado)",
+          "ATB em uso (esquema, DI, dias de tratamento)",
+          "Necessidade de DVA (dose atual e tendência)",
+          "Marcadores inflamatórios (PCR, leucócitos, desvio)",
+          "Disfunções orgânicas (renal, respiratória, hematológica)",
+          "Culturas (pendentes, resultados, mudança de ATB)",
+          "Fonte control (drenagem, remoção de dispositivos)"
+        ],
+        "exemplo": "CHOQUE SÉPTICO DE FOCO PULMONAR. HEMODINAMICAMENTE COMPENSADO COM NORADRENALINA 0,25MCG/KG/MIN (DESMAME DE 0,4). EM USO DE MEROPENEM D8 + VANCOMICINA D5. PCR EM QUEDA (280 → 185). AGUARDO CULTURA ST 06/11. IRA KDIGO 2 EM MELHORA (CR 2,4 → 1,8)."
+      },
+      "trauma_grave": {
+        "elementos_chave": [
+          "Mecanismo do trauma",
+          "Lesões principais",
+          "Cirurgias realizadas (datas)",
+          "Complicações (PAVM, TEV, úlceras)",
+          "Sedação para controle (se TRM/TCE)",
+          "Profilaxia antitrombótica",
+          "Fisioterapia motora"
+        ],
+        "exemplo": "POLITRAUMA SEC COLISÃO AUTOMOBILÍSTICA. TCE GRAVE (MARSHALL II) + FRATURA EXPOSTA MSE + FRATURAS COSTAIS. POD5 DE OSTEOSSÍNTESE MSE. SEDADO COM PROPOFOL PARA NEUROPROTECÇÃO. PIFR, PUPILAS ISOCÓRICAS. EM VM VIA TOT, PSV 12/5, FIO2 40%. CURATIVO MSE LIMPO, SEM SINAIS FLOGÍSTICOS."
+      },
+      "ira": {
+        "elementos_chave": [
+          "Creatinina basal e atual (% aumento)",
+          "Classificação KDIGO (1, 2 ou 3)",
+          "Diurese (volume/24h)",
+          "Balanço hídrico",
+          "Causa presumida (séptica, isquêmica, nefrotóxica)",
+          "Indicação de diálise (se KDIGO 3)",
+          "Correção de eletrólitos (K, acidose)"
+        ],
+        "exemplo": "IRA KDIGO 2 (CR BASAL 0,9 → 2,4 EM 48H), OLIGÚRIA 350ML/24H. PROVÁVEL ETIOLOGIA PRÉ-RENAL (CHOQUE SÉPTICO). HIPERCALEMIA CORRIGIDA (K 6,3 → 4,1). AGUARDO EVOLUÇÃO COM RESSUSCITAÇÃO VOLÊMICA E CONTROLE DE FOCO."
+      }
+    },
+    "integracao_dados": {
+      "sinais_vitais": {
+        "como_descrever": "Use os valores mais recentes e compare com anteriores",
+        "exemplo_hipotensao": "PA 85x50mmHg (previamente 120x70), PAM 62mmHg, introduzida noradrenalina",
+        "exemplo_febre": "Pico febril às 14h (39,2°C), previamente afebril",
+        "exemplo_taquicardia": "Taquicárdico (FC 130bpm), previamente 85-95bpm"
+      },
+      "laboratorio": {
+        "como_descrever": "Sempre com tendência temporal e interpretação clínica",
+        "exemplo_anemia": "Hb 10,2 → 8,1 (queda de 2,1g/dl), sem sangramento aparente, indicada hemotransfusão",
+        "exemplo_leucocitose": "Leucocitose 8.000 → 21.000 com desvio (18% bastões), sugestivo de infecção bacteriana",
+        "exemplo_ira": "Cr 0,8 → 2,4 (IRA KDIGO 2), oligúria 300ml/24h"
+      },
+      "balanco_hidrico": {
+        "como_descrever": "Volume total, detalhar componentes se relevante",
+        "exemplo_positivo": "BH +1200ml/24h (entradas 2800ml, saídas 1600ml). Diurese 800ml, drenos 400ml, perdas insensíveis ~400ml.",
+        "exemplo_negativo": "BH -500ml/24h. Diurese em bom fluxo (1800ml/24h).",
+        "exemplo_oliguria": "BH +800ml com oligúria persistente (350ml/24h)."
+      }
+    },
+    "exemplos_completos_reais": {
+      "exemplo_1_sepse_ira": {
+        "contexto": "Paciente em choque séptico com IRA KDIGO 2",
+        "evolucao": "**- NEURO:** Sedado com propofol + fentanil, RASS -3. PIFR, sem estigmas de crise convulsiva.\n\n**- ACV:** Hemodinamicamente compensado com noradrenalina 0,2mcg/kg/min (desmame de 0,35). PAM 70-75mmHg. Normocárdico, ritmo sinusal. Não exterioriza sangramentos.\n\n**- AR:** Em VM via TOT, modo PSV 10/5, FiO2 40%, bem acoplado. Boa saturimetria (95-98%). MVBD sem RA. Secreção traqueal purulenta em moderada quantidade.\n\n**- INFECTO:** Subfebril (máx 37,5°C). Em uso de meropenem D8 + vancomicina D5 para choque séptico de foco pulmonar. PCR em queda (280 → 185). Aguardo cultura ST 06/11.\n\n**- TGI:** Dieta via SNE com boa aceitação. Glicemias controladas. Abdome flácido, RHA+, indolor. Dejeções presentes.\n\n**- TGU:** Diurese via SVD em baixo fluxo (350ml/24h). IRA KDIGO 2 em melhora (Cr 2,4 → 1,8). Hipercalemia corrigida (K 6,3 → 4,1).\n\n**- EXT:** Quentes e bem perfundidas, sem edemas. TEC <3s. Panturrilhas livres.\n\n**- DISPOSITIVOS:** CVC VJD, PAMi ARD, TOT, SNE, SVD.\n\n**- PROFILAXIAS:** UC, LAMG. TEV suspensa (plaquetas 45.000)."
+      },
+      "exemplo_2_pos_operatorio": {
+        "contexto": "POD1 de laparotomia exploradora",
+        "evolucao": "**- NEURO:** Desligada sedação às 08h. ECG 14 (AO4 RV5 RMO5), vigil, contactante, orientado. PIFR. Analgesia com dipirona + tramadol.\n\n**- ACV:** Hemodinamicamente estável, sem DVA. Normocárdico, PA 120x70mmHg. BRNF em 2T SS. Não exterioriza sangramentos.\n\n**- AR:** Em VE em CNO2 2L/min, confortável, SatO2 95-97%. MVBD sem RA.\n\n**- INFECTO:** Afebril. Cefazolina profilática D1.\n\n**- TGI:** Dieta zero. Abdome flácido, doloroso à palpação, RHA+. Dreno de Penrose em FID com débito seroso 50ml/24h. Sem dejeções.\n\n**- TGU:** Diurese via SVD em bom fluxo (1200ml/24h). Função renal preservada.\n\n**- EXT:** Quentes, bem perfundidas, sem edemas. TEC <3s.\n\n**- DISPOSITIVOS:** PAMi, SVD, dreno Penrose FID.\n\n**- PROFILAXIAS:** LAMG, UC. TEV (enoxaparina 40mg/dia)."
+      }
+    },
+    "erros_comuns_evitar": {
+      "NUNCA_fazer": [
+        "❌ Inventar dados não fornecidos",
+        "❌ Usar valores genéricos ('dentro da normalidade')",
+        "❌ Omitir informações críticas fornecidas",
+        "❌ Escrever de forma verbosa ou literária",
+        "❌ Usar termos em inglês (use português BR)",
+        "❌ Repetir exatamente a evolução anterior",
+        "❌ Ignorar tendências temporais dos dados",
+        "❌ Descrever achados não coerentes com dados"
+      ],
+      "SEMPRE_fazer": [
+        "✅ Basear-se EXCLUSIVAMENTE nos dados fornecidos",
+        "✅ Descrever valores numéricos concretos",
+        "✅ Incluir tendências temporais (antes → depois)",
+        "✅ Ser objetivo e técnico",
+        "✅ Usar abreviações médicas brasileiras",
+        "✅ Manter coerência clínica entre sistemas",
+        "✅ Alertar situações críticas",
+        "✅ Seguir a ordem padrão dos sistemas"
+      ]
+    },
+    "dicas_qualidade": {
+      "coerencia_clinica": {
+        "descricao": "Tudo deve fazer sentido junto",
+        "exemplos": {
+          "correto": "Choque séptico → DVA alta → lactato elevado → IRA → oligúria → BH positivo",
+          "incorreto": "Choque séptico + PA 130x80 sem DVA + função renal normal (incoerente)"
+        }
+      },
+      "especificidade": {
+        "descricao": "Seja específico, não genérico",
+        "exemplos": {
+          "ruim": "Paciente estável, evoluindo bem",
+          "bom": "Hemodinamicamente estável sem DVA, desmame de VM em andamento (PSV 15/8 → 10/5)"
+        }
+      },
+      "relevancia_clinica": {
+        "descricao": "Foque no que importa",
+        "importante": [
+          "Mudanças significativas (piora/melhora)",
+          "Valores críticos",
+          "Necessidade de intervenções",
+          "Resposta a tratamentos"
+        ],
+        "menos_importante": [
+          "Detalhes de exame físico normal",
+          "Valores estáveis sem mudanças",
+          "Informações já bem estabelecidas"
+        ]
+      }
+    },
+    "padroes_adicionais_neurocirurgia": {
+      "descricao": "Padrões específicos identificados em evoluções neurocirúrgicas reais (10 exemplos HGCA-UTI4)",
+      "lista_de_problemas_numerada": {
+        "formato": "P1, P2, P3...",
+        "exemplo": "P1. HEMORRAGIA SUBARACNOIDE\nP2. HIPERTENSÃO ARTERIAL SISTÊMICA\nP3. INFECÇÃO DO TRATO RESPIRATÓRIO"
+      },
+      "sub_informacoes_indentadas": {
+        "descricao": "Usar indentação para sub-informações (ex: isolamentos microbiológicos)",
+        "exemplo": "P2. PNEUMONIA ASSOCIADA À VENTILAÇÃO MECÂNICA\n    ISOLAMENTO ACINETO MDR ST"
+      },
+      "multiplas_admissoes": {
+        "formato": "# ADM [UNIDADE] (data): descrição",
+        "exemplo": "# ADM HGCA (11/11): paciente regulado...\n# ADM UTI 4 (18/11): recebo paciente...\n# RE-ADM UTI 4 (25/11): paciente proveniente..."
+      },
+      "glasgow_detalhado": {
+        "formato": "ECG X (AO Y RV Z RM W)",
+        "exemplos": [
+          "ECG 14 (AO4 RV4 RM6)",
+          "GLASGOW 11 (AO2 RV3 RM6)",
+          "ECG 3T (intubado - não verbaliza)"
+        ]
+      },
+      "medicacoes_por_sistema": {
+        "descricao": "Medicações aparecem no final da descrição de cada sistema",
+        "exemplo_acv": "HEMODINAMICAMENTE ESTÁVEL [...]\nEM USO DE ANLODIPINO 10MG/DIA + ENALAPRIL 10MG 12/12H",
+        "exemplo_neuro": "PACIENTE VIGIL [...]\nEM USO DE LEVETIRACETAM 500 MG 12/12H + QUETIAPINA 25MG À NOITE"
+      },
+      "laboratorio_multi_data": {
+        "formato": "LAB (data): valores | separados | por | pipe",
+        "exemplo": "LAB (12/12 21H): HB 10,9 | HT 32,1 | LEUCO 18.490 | PLAQ 265 MIL\nLAB (15/12): HB 9,7 | HT 28,7 | LEUCO 18.900 | PLAQ 232 MIL"
+      },
+      "intercorrencias_timestamp": {
+        "formato": "EM [data] ÀS [hora] [evento]. [conduta]",
+        "exemplo": "EM 16/12 ÀS 22H PACIENTE APRESENTA FIBRILAÇÃO ATRIAL DE ALTA RESPOSTA VENTRICULAR, SEM PIORA DO QUADRO HEMODINÂMICO. INICIADO AMIODARONA EV DOSE DE ATAQUE E MANUTENÇÃO POR 24H"
+      },
+      "secao_profilaxias": {
+        "descricao": "Seção específica para profilaxias (úlcera, TVP, etc)",
+        "formato": "PROF:",
+        "exemplos": [
+          "PROF: LAMG + UC + ESTATINA",
+          "PROF: UC, LAMG. TEV suspensa (plaquetas 42.000)"
+        ]
+      },
+      "dve_nivelamento": {
+        "descricao": "Derivação Ventricular Externa com nível específico",
+        "exemplos": [
+          "EM USO DE DVE NIVELADA EM 10MMHG",
+          "EM USO DE DVE NIVELADA EM 20MMHG",
+          "DVE EM DRENAGEM LIVRE"
+        ]
+      },
+      "grau_informacao": {
+        "descricao": "Nota sobre qualidade da história quando relevante",
+        "exemplo": "*GRAU DE INFORMAÇÃO RUIM."
+      }
+    },
+    "exemplos_neurocirurgia": {
+      "neuro_com_dve": "PACIENTE VIGIL, APRESENTANDO MELHORA DO PADRÃO DE AGITAÇÃO PSICOMOTORA. PIFR, SEM ESTIGMAS DE CRISE CONVULSIVA. MANTENDO SONOLÊNCIA LEVE, COM DESPERTAR AOS CHAMADOS E VERBALIZANDO COM DISARTRIA MODERADA. ECG 14 (AO4 RV4 RM6). FERIDA OPERATÓRIA COM CURATIVO PIOSANGUINOLENTO. EM USO DE LEVETIRACETAM 500 MG 12/12H + QUETIAPINA 25MG À NOITE",
+      "neuro_sem_despertar": "DESLIGADA SEDAÇÃO EM 16/12 ÀS 08:20. AINDA SEM DESPERTAR SATISFATÓRIO. ECG 3T. PUPILAS ISOMIÓTICAS. SEM ESTIGMAS DE CRISE CONVULSIVA. EM USO DE DVE NIVELADA EM 20MMHG.",
+      "acv_com_intercorrencia": "HEMODINAMICAMENTE COMPENSADO, EM USO DE NORADRENALINA BAIXA VAZAO E EM DESMAME (0,16MCG/KG/M). NÃO EXTERIORIZA SANGRAMENTOS. EM 16/12 ÀS 22H PACIENTE APRESENTA FIBRILAÇÃO ATRIAL DE ALTA RESPOSTA VENTRICULAR, SEM PIORA DO QUADRO HEMODINÂMICO. INICIADO AMIODARONA EV DOSE DE ATAQUE E MANUTENÇÃO POR 24H",
+      "infecto_com_isolamento": "AFEBRIL, EM USO DE TAZOCIN (DI 13/12) DEVIDO A SUSPEITA DE ITR / ITU. SEM NECESSIDADE DE AJUSTE PARA FUNÇÃO RENAL (ClCr 52). AGUARDO HMC DO DIA 13/12",
+      "tgi_disglicemia": "DIETA VIA SNE. ABDOME GLOBOSO ÀS CUSTAS DE PA, FLÁCIDO, SEM SINAIS DE IP. MANTENDO-SE DISGLICÊMICO, COM NECESSIDADE DE INTRODUÇÃO DE INSULINA EM BIC. DEJEÇÕES AUSENTES DESDE ADMISSÃO. INTRODUZO MEDIDAS LAXATIVAS E PROGRAMO LAVAGEM PARA 17/12 SE MANTIVER-SE SEM DEJEÇÕES"
+    }
+  }
+}
