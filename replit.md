@@ -54,8 +54,16 @@ Preferred communication style: Simple, everyday language.
 
 ### AI Integration
 - **Anthropic Claude API**: Used for generating medical evolution notes
-- Model: claude-sonnet-4-20250514
+- Model: claude-sonnet-4-5 (Replit AI Integrations format)
 - Environment variables: `AI_INTEGRATIONS_ANTHROPIC_API_KEY`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`
+- Knowledge Base: `lib/ai/knowledge/evolucoes-uti.json` - Brazilian ICU evolution patterns
+
+### Gamification System
+- Points System: `lib/gamification/points-system.ts`
+- Levels: NOVATO, APRENDIZ, COMPETENTE, EXPERT, MASTER, LENDARIO
+- Goal Categories: Documentation, Clinical, Bundles
+- Badges: 12 badges with COMMON, RARE, EPIC, LEGENDARY rarity
+- User Tiers: STUDENT (free), RESIDENT (50% off), PROFESSIONAL (full price)
 
 ### Database
 - **Prisma ORM**: Database abstraction layer

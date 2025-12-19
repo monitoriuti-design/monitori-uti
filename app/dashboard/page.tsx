@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, FileText, Target, LogOut, Loader2, Bed, Play } from "lucide-react";
+import { Activity, Users, FileText, Target, LogOut, Loader2, Bed, Play, Trophy, Flame, Star } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import { WelcomeShiftDialog } from "@/components/welcome-shift-dialog";
 
 const mockPatients = [
@@ -111,6 +112,43 @@ export default function DashboardPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
+        <Card className="mb-8">
+          <CardContent className="pt-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-6 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-6 w-6 text-yellow-500" />
+                  <div>
+                    <p className="text-2xl font-bold" data-testid="stat-points">245</p>
+                    <p className="text-xs text-muted-foreground">pontos totais</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Flame className="h-6 w-6 text-orange-500" />
+                  <div>
+                    <p className="text-2xl font-bold" data-testid="stat-streak">3</p>
+                    <p className="text-xs text-muted-foreground">dias seguidos</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Star className="h-6 w-6 text-primary" />
+                  <div>
+                    <p className="text-lg font-bold text-primary">APRENDIZ</p>
+                    <p className="text-xs text-muted-foreground">nivel atual</p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1 max-w-xs">
+                <div className="flex items-center justify-between text-sm mb-1">
+                  <span className="text-muted-foreground">Proximo nivel</span>
+                  <span className="font-medium">255/500 pts</span>
+                </div>
+                <Progress value={51} className="h-2" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
@@ -127,7 +165,7 @@ export default function DashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Evoluções Hoje
+                Evolucoes Hoje
               </CardTitle>
               <FileText className="h-5 w-5 text-muted-foreground" />
             </CardHeader>
@@ -136,15 +174,22 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card 
+            className="hover-elevate cursor-pointer"
+            onClick={() => router.push("/plantao/metas")}
+            data-testid="card-goals"
+          >
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Metas Cumpridas
+                Metas do Plantao
               </CardTitle>
-              <Target className="h-5 w-5 text-muted-foreground" />
+              <Target className="h-5 w-5 text-primary" />
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-primary" data-testid="stat-goals">85%</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-3xl font-bold text-primary" data-testid="stat-goals">4/12</p>
+                <Badge variant="outline">Ver metas</Badge>
+              </div>
             </CardContent>
           </Card>
         </div>
