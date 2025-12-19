@@ -1,5 +1,7 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/plantao/evolucoes/page": "app/plantao/evolucoes/page.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/api/upload/route": "app/api/upload/route.js",
+  "/api/parse/route": "app/api/parse/route.js"
 }
