@@ -18,11 +18,24 @@ model User {
 }
 
 model Patient {
-  id            Int      @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   name          String
   bed           String
-  admissionDate DateTime @map("admission_date")
-  createdAt     DateTime @default(now()) @map("created_at")
+  admissionDate DateTime   @map("admission_date")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  documents     Document[]
 
   @@map("patients")
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  patientId  Int      @map("patient_id")
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  type       String
+  fileName   String   @map("file_name")
+  fileUrl    String   @map("file_url")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  @@map("documents")
 }

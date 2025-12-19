@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Activity, Users, FileText, Target, LogOut, Loader2, Play, Bed } from "lucide-react";
+import Link from "next/link";
 
 const mockPatients = [
   {
@@ -119,10 +120,12 @@ export default function DashboardPage() {
         </div>
 
         <div className="mb-8">
-          <Button size="lg" className="w-full md:w-auto" data-testid="button-new-shift">
-            <Play className="h-5 w-5 mr-2" />
-            Iniciar Novo Plantão
-          </Button>
+          <Link href="/plantao/iniciar">
+            <Button size="lg" className="w-full md:w-auto" data-testid="button-new-shift">
+              <Play className="h-5 w-5 mr-2" />
+              Iniciar Novo Plantão
+            </Button>
+          </Link>
         </div>
 
         <div>
