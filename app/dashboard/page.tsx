@@ -4,9 +4,33 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, FileText, Brain, LogOut, Loader2 } from "lucide-react";
+import { Activity, Users, FileText, Target, LogOut, Loader2, Play, Bed } from "lucide-react";
+
+const mockPatients = [
+  {
+    id: 1,
+    name: "Maria Silva Santos",
+    bed: "UTI-01",
+    status: "Crítico",
+    lastEvolution: "19/12/2024 - 08:30",
+  },
+  {
+    id: 2,
+    name: "João Pedro Oliveira",
+    bed: "UTI-02",
+    status: "Estável",
+    lastEvolution: "19/12/2024 - 07:45",
+  },
+  {
+    id: 3,
+    name: "Ana Carolina Lima",
+    bed: "UTI-03",
+    status: "Estável",
+    lastEvolution: "18/12/2024 - 22:00",
+  },
+];
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
@@ -30,18 +54,6 @@ export default function DashboardPage() {
     return null;
   }
 
-  const roleLabels = {
-    STUDENT: "Estudante",
-    RESIDENT: "Residente",
-    STAFF: "Staff",
-  };
-
-  const roleColors = {
-    STUDENT: "bg-blue-500/10 text-blue-500",
-    RESIDENT: "bg-amber-500/10 text-amber-500",
-    STAFF: "bg-emerald-500/10 text-emerald-500",
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
@@ -51,17 +63,9 @@ export default function DashboardPage() {
             <h1 className="text-xl font-bold">MONITORI UTI</h1>
           </div>
           <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">
-                {session.user.name}
-              </span>
-              <Badge
-                className={`${roleColors[session.user.role as keyof typeof roleColors]}`}
-                data-testid="badge-role"
-              >
-                {roleLabels[session.user.role as keyof typeof roleLabels]}
-              </Badge>
-            </div>
+            <span className="text-sm text-muted-foreground" data-testid="text-username">
+              {session.user.name}
+            </span>
             <Button
               variant="outline"
               size="sm"
@@ -76,67 +80,79 @@ export default function DashboardPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-2" data-testid="text-welcome">
-            Bem-vindo, {session.user.name}!
-          </h2>
-          <p className="text-muted-foreground">
-            Gerencie evoluções médicas da UTI com auxílio de IA
-          </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total de Pacientes
+              </CardTitle>
+              <Users className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold" data-testid="stat-patients">8</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Evoluções Hoje
+              </CardTitle>
+              <FileText className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold" data-testid="stat-evolutions">3</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Metas Cumpridas
+              </CardTitle>
+              <Target className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-primary" data-testid="stat-goals">85%</p>
+            </CardContent>
+          </Card>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="hover-elevate">
-            <CardHeader>
-              <Users className="h-8 w-8 text-primary mb-2" />
-              <CardTitle>Pacientes</CardTitle>
-              <CardDescription>Gerencie pacientes internados</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Cadastro e acompanhamento de pacientes na UTI
-              </p>
-            </CardContent>
-          </Card>
+        <div className="mb-8">
+          <Button size="lg" className="w-full md:w-auto" data-testid="button-new-shift">
+            <Play className="h-5 w-5 mr-2" />
+            Iniciar Novo Plantão
+          </Button>
+        </div>
 
-          <Card className="hover-elevate">
-            <CardHeader>
-              <FileText className="h-8 w-8 text-primary mb-2" />
-              <CardTitle>Evoluções</CardTitle>
-              <CardDescription>Documentação clínica</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Evoluções médicas automatizadas com IA
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover-elevate">
-            <CardHeader>
-              <Brain className="h-8 w-8 text-primary mb-2" />
-              <CardTitle>IA Claude</CardTitle>
-              <CardDescription>Geração automática</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Textos clínicos gerados por inteligência artificial
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover-elevate">
-            <CardHeader>
-              <Activity className="h-8 w-8 text-primary mb-2" />
-              <CardTitle>Monitoramento</CardTitle>
-              <CardDescription>Dashboard em tempo real</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Acompanhe todos os pacientes da UTI
-              </p>
-            </CardContent>
-          </Card>
+        <div>
+          <h2 className="text-xl font-semibold mb-4">Pacientes na UTI</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {mockPatients.map((patient) => (
+              <Card key={patient.id} className="hover-elevate" data-testid={`card-patient-${patient.id}`}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-base">{patient.name}</CardTitle>
+                    <Badge
+                      variant={patient.status === "Crítico" ? "destructive" : "secondary"}
+                      data-testid={`badge-status-${patient.id}`}
+                    >
+                      {patient.status}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <Bed className="h-4 w-4" />
+                    <span>{patient.bed}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Última evolução: {patient.lastEvolution}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </main>
     </div>
