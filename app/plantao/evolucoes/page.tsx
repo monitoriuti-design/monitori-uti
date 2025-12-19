@@ -5,7 +5,24 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Upload, FileText, FileType, Check, AlertCircle, ArrowRight } from "lucide-react";
+import { 
+  Upload, 
+  FileText, 
+  FileType, 
+  Check, 
+  AlertCircle, 
+  ArrowRight,
+  Loader2,
+  Brain,
+  Edit
+} from "lucide-react";
+
+interface ParsedResult {
+  documentId: string;
+  fileName: string;
+  data: Record<string, any> | null;
+  error?: string;
+}
 
 export default function EvolucoesPage() {
   const searchParams = useSearchParams();
@@ -16,8 +33,9 @@ export default function EvolucoesPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isParsing, setIsParsing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+  const [parsedResults, setParsedResults] = useState<ParsedResult[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const acceptedTypes = tipo === "pdf" 
@@ -48,18 +66,40 @@ export default function EvolucoesPage() {
     setError(null);
   };
 
+  const parseDocument = async (documentId: string, fileName: string): Promise<ParsedResult> => {
+    try {
+      const response = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documentId }),
+      });
+
+      const result = await response.json();
+      
+      if (!response.ok) {
+        return { documentId, fileName, data: null, error: result.error };
+      }
+
+      return { documentId, fileName, data: result.data };
+    } catch (err: any) {
+      return { documentId, fileName, data: null, error: err.message };
+    }
+  };
+
   const handleUpload = async () => {
     if (files.length === 0) return;
 
     setIsUploading(true);
     setUploadProgress(0);
     setError(null);
+    setParsedResults([]);
 
     let progressInterval: NodeJS.Timeout | null = null;
+    const uploadedDocs: { documentId: string; fileName: string }[] = [];
 
     try {
       progressInterval = setInterval(() => {
-        setUploadProgress(prev => Math.min(prev + 5, 90));
+        setUploadProgress(prev => Math.min(prev + 5, 45));
       }, 200);
 
       for (const file of files) {
@@ -77,7 +117,23 @@ export default function EvolucoesPage() {
         }
 
         const data = await response.json();
-        setUploadedFiles(prev => [...prev, data.documentId]);
+        uploadedDocs.push({ documentId: data.documentId, fileName: file.name });
+      }
+
+      setUploadProgress(50);
+      if (progressInterval) clearInterval(progressInterval);
+      setIsUploading(false);
+
+      setIsParsing(true);
+      progressInterval = setInterval(() => {
+        setUploadProgress(prev => Math.min(prev + 2, 95));
+      }, 500);
+
+      const results: ParsedResult[] = [];
+      for (const doc of uploadedDocs) {
+        const result = await parseDocument(doc.documentId, doc.fileName);
+        results.push(result);
+        setParsedResults([...results]);
       }
 
       setUploadProgress(100);
@@ -86,6 +142,7 @@ export default function EvolucoesPage() {
     } finally {
       if (progressInterval) clearInterval(progressInterval);
       setIsUploading(false);
+      setIsParsing(false);
     }
   };
 
@@ -97,9 +154,20 @@ export default function EvolucoesPage() {
     setFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  const renderExtractedData = (data: Record<string, any>) => {
+    return Object.entries(data).map(([key, value]) => (
+      <div key={key} className="border-b border-border pb-2 last:border-0">
+        <p className="text-xs text-muted-foreground uppercase">{key}</p>
+        <p className="text-sm">
+          {typeof value === "object" ? JSON.stringify(value, null, 2) : String(value)}
+        </p>
+      </div>
+    ));
+  };
+
   return (
     <div className="min-h-screen bg-background p-6">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-3xl mx-auto space-y-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -140,7 +208,7 @@ export default function EvolucoesPage() {
               />
             </div>
 
-            {files.length > 0 && (
+            {files.length > 0 && parsedResults.length === 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-medium">Arquivos selecionados:</p>
                 {files.map((file, index) => (
@@ -149,30 +217,36 @@ export default function EvolucoesPage() {
                     className="flex items-center justify-between p-2 bg-muted rounded-md"
                   >
                     <span className="text-sm truncate flex-1">{file.name}</span>
-                    {uploadedFiles.length > index ? (
-                      <Check className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeFile(index)}
-                        disabled={isUploading}
-                        data-testid={`button-remove-file-${index}`}
-                      >
-                        Remover
-                      </Button>
-                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                      disabled={isUploading || isParsing}
+                      data-testid={`button-remove-file-${index}`}
+                    >
+                      Remover
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
 
-            {isUploading && (
+            {(isUploading || isParsing) && (
               <div className="space-y-2">
                 <Progress value={uploadProgress} />
-                <p className="text-sm text-muted-foreground text-center">
-                  Enviando arquivos... {uploadProgress}%
-                </p>
+                <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                  {isParsing ? (
+                    <>
+                      <Brain className="h-4 w-4 animate-pulse" />
+                      <span className="text-sm">Processando com IA...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="text-sm">Enviando arquivos...</span>
+                    </>
+                  )}
+                </div>
               </div>
             )}
 
@@ -186,18 +260,18 @@ export default function EvolucoesPage() {
             <div className="flex gap-3 pt-4">
               <Button
                 onClick={handleUpload}
-                disabled={files.length === 0 || isUploading}
+                disabled={files.length === 0 || isUploading || isParsing}
                 className="flex-1"
                 data-testid="button-upload-files"
               >
                 <Upload className="h-4 w-4 mr-2" />
-                Enviar Arquivos
+                Enviar e Processar
               </Button>
 
               <Button
                 variant="outline"
                 onClick={handleContinue}
-                disabled={uploadedFiles.length === 0}
+                disabled={parsedResults.length === 0}
                 data-testid="button-continue"
               >
                 Continuar
@@ -206,6 +280,51 @@ export default function EvolucoesPage() {
             </div>
           </CardContent>
         </Card>
+
+        {parsedResults.length > 0 && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Brain className="h-5 w-5 text-primary" />
+              Dados Extraídos
+            </h2>
+            
+            {parsedResults.map((result, index) => (
+              <Card key={index}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      {result.fileName}
+                    </CardTitle>
+                    {result.data && (
+                      <Button variant="ghost" size="sm" data-testid={`button-edit-${index}`}>
+                        <Edit className="h-4 w-4 mr-1" />
+                        Editar
+                      </Button>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {result.error ? (
+                    <div className="flex items-center gap-2 text-destructive">
+                      <AlertCircle className="h-4 w-4" />
+                      <span className="text-sm">{result.error}</span>
+                    </div>
+                  ) : result.data ? (
+                    <div className="space-y-2">
+                      {renderExtractedData(result.data)}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="text-sm">Processando...</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

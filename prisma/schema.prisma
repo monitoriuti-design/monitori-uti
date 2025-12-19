@@ -43,15 +43,26 @@ model Patient {
 }
 
 model Document {
-  id         String   @id @default(cuid())
-  patientId  Int?     @map("patient_id")
-  patient    Patient? @relation(fields: [patientId], references: [id])
-  shiftId    String?  @map("shift_id")
-  shift      Shift?   @relation(fields: [shiftId], references: [id])
+  id         String      @id @default(cuid())
+  patientId  Int?        @map("patient_id")
+  patient    Patient?    @relation(fields: [patientId], references: [id])
+  shiftId    String?     @map("shift_id")
+  shift      Shift?      @relation(fields: [shiftId], references: [id])
   type       String
-  fileName   String   @map("file_name")
-  fileUrl    String   @map("file_url")
-  uploadedAt DateTime @default(now()) @map("uploaded_at")
+  fileName   String      @map("file_name")
+  fileUrl    String      @map("file_url")
+  uploadedAt DateTime    @default(now()) @map("uploaded_at")
+  parsedData ParsedData?
 
   @@map("documents")
+}
+
+model ParsedData {
+  id         String   @id @default(cuid())
+  documentId String   @unique @map("document_id")
+  document   Document @relation(fields: [documentId], references: [id])
+  data       Json
+  parsedAt   DateTime @default(now()) @map("parsed_at")
+
+  @@map("parsed_data")
 }

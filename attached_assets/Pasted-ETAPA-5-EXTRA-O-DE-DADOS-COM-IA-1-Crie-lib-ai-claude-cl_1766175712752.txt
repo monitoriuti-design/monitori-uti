@@ -1,0 +1,104 @@
+ETAPA 5: EXTRAÇÃO DE DADOS COM IA
+
+1. Crie lib/ai/claude-client.ts:
+
+import Anthropic from '@anthropic-ai/sdk'
+
+const client = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY
+})
+
+export async function extractTextFromDocument(
+  base64Content: string,
+  documentType: 'EVOLUTION' | 'EXAMS' | 'FLUID_BALANCE' | 'PRESCRIPTION'
+) {
+  const prompts = {
+    EVOLUTION: `Extraia desta evolução médica:
+- Data/hora
+- Sinais vitais (FC, PA, Tax, SatO2)
+- Nível de consciência (Glasgow)
+- Ventilação (modo, parâmetros)
+- Drogas vasoativas
+- Principais problemas listados
+
+Retorne APENAS JSON válido.`,
+    
+    EXAMS: `Extraia destes exames:
+- Data da coleta
+- Hemograma (Hb, Ht, Leucócitos, Plaquetas)
+- Função renal (Ureia, Creatinina)
+- Eletrólitos (Na, K, Mg)
+- Gasometria (se houver)
+
+Retorne APENAS JSON válido.`,
+    
+    FLUID_BALANCE: `Extraia do balanço hídrico:
+- Data
+- Entradas (soro, dieta, medicações) com volumes
+- Saídas (diurese, drenos) com volumes
+- Balanço total (entrada - saída)
+
+Retorne APENAS JSON válido.`,
+    
+    PRESCRIPTION: `Extraia da prescrição:
+- Medicações (nome, dose, via, horário)
+- Dieta (tipo, via)
+- Dispositivos em uso (VM, DVA, SVD, etc)
+
+Retorne APENAS JSON válido.`
+  }
+
+  const response = await client.messages.create({
+    model: 'claude-sonnet-4-5-20250514',
+    max_tokens: 2000,
+    temperature: 0.1,
+    messages: [{
+      role: 'user',
+      content: [
+        {
+          type: 'document',
+          source: {
+            type: 'base64',
+            media_type: 'application/pdf',
+            data: base64Content
+          }
+        },
+        {
+          type: 'text',
+          text: prompts[documentType]
+        }
+      ]
+    }]
+  })
+
+  const text = response.content[0].text
+  const jsonMatch = text.match(/\{[\s\S]*\}/)
+  return jsonMatch ? JSON.parse(jsonMatch[0]) : null
+}
+
+2. Crie /app/api/parse/route.ts que:
+   - Recebe documentId
+   - Busca arquivo do disco
+   - Converte para base64
+   - Chama extractTextFromDocument()
+   - Salva dados parseados no banco
+
+3. Adicione ao schema.prisma:
+   model ParsedData {
+     id          String   @id @default(cuid())
+     documentId  String   @unique
+     document    Document @relation(fields: [documentId])
+     data        Json     // Dados extraídos
+     parsedAt    DateTime @default(now())
+   }
+
+4. Modifique página de upload para:
+   - Após upload, chamar automaticamente /api/parse
+   - Mostrar loading "Processando com IA..."
+   - Exibir dados extraídos em cards
+   - Permitir edição manual se necessário
+
+TESTE com 1 arquivo real primeiro!
+Use PDF simples com texto (não imagem escaneada).
+
+Me confirme quando parsing funcionar e mostre exemplo de JSON retornado.

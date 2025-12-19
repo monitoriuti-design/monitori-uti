@@ -766,6 +766,9 @@ video {
 .mt-auto {
   margin-top: auto;
 }
+.mr-1 {
+  margin-right: 0.25rem;
+}
 .block {
   display: block;
 }
@@ -1342,6 +1345,10 @@ video {
 .border-transparent {
   border-color: transparent;
 }
+.border-border {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--border) / var(--tw-border-opacity, 1));
+}
 .border-l-transparent {
   border-left-color: transparent;
 }
@@ -1594,6 +1601,9 @@ video {
 }
 .font-semibold {
   font-weight: 600;
+}
+.uppercase {
+  text-transform: uppercase;
 }
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
@@ -2115,6 +2125,10 @@ input[type="search"]::-webkit-search-cancel-button {
 .last\:rounded-r-md:last-child {
   border-top-right-radius: .375rem;
   border-bottom-right-radius: .375rem;
+}
+
+.last\:border-0:last-child {
+  border-width: 0px;
 }
 
 .focus-within\:relative:focus-within {
