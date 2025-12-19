@@ -29,19 +29,16 @@ export function WelcomeShiftDialog({
   const startShift = async (entrySource: string, redirectPath: string) => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/shifts", {
+      await fetch("/api/shifts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entrySource }),
       });
-
-      if (response.ok) {
-        router.push(redirectPath);
-      }
     } catch (error) {
       console.error("Error starting shift:", error);
     } finally {
       setIsLoading(false);
+      router.push(redirectPath);
     }
   };
 
