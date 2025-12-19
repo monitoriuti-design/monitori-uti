@@ -1,9 +1,9 @@
 {
   "pages": {
-    "/dashboard/page": [
+    "/plantao/iniciar/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/dashboard/page.js"
+      "static/chunks/app/plantao/iniciar/page.js"
     ],
     "/layout": [
       "static/chunks/webpack.js",
