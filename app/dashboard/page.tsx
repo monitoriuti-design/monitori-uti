@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, FileText, Target, LogOut, Loader2, Bed } from "lucide-react";
+import { Activity, Users, FileText, Target, LogOut, Loader2, Bed, Play } from "lucide-react";
 import { WelcomeShiftDialog } from "@/components/welcome-shift-dialog";
 
 const mockPatients = [
@@ -47,17 +47,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (status === "authenticated" && session && !hasCheckedShift) {
-      const dismissed = sessionStorage.getItem("shiftModalDismissed");
-      if (!dismissed) {
+      const modalShownThisSession = sessionStorage.getItem("welcomeModalShown");
+      if (!modalShownThisSession) {
         setShowWelcomeModal(true);
+        sessionStorage.setItem("welcomeModalShown", "true");
       }
       setHasCheckedShift(true);
     }
   }, [status, session, hasCheckedShift]);
 
   const handleCloseModal = () => {
-    sessionStorage.setItem("shiftModalDismissed", "true");
     setShowWelcomeModal(false);
+  };
+
+  const handleOpenShiftModal = () => {
+    setShowWelcomeModal(true);
   };
 
   if (status === "loading") {
@@ -136,6 +140,17 @@ export default function DashboardPage() {
           </Card>
         </div>
 
+        <div className="mb-8">
+          <Button
+            size="lg"
+            onClick={handleOpenShiftModal}
+            className="w-full md:w-auto"
+            data-testid="button-new-shift"
+          >
+            <Play className="h-5 w-5 mr-2" />
+            Iniciar Novo Plantão
+          </Button>
+        </div>
 
         <div>
           <h2 className="text-xl font-semibold mb-4">Pacientes na UTI</h2>
