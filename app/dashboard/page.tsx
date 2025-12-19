@@ -84,12 +84,21 @@ export default function DashboardPage() {
             <Activity className="h-8 w-8 text-primary" />
             <h1 className="text-xl font-bold">MONITORI UTI</h1>
           </div>
-          <div className="flex items-center gap-4 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm text-muted-foreground" data-testid="text-username">
               {session.user.name}
             </span>
             <Button
               variant="outline"
+              size="sm"
+              onClick={handleOpenShiftModal}
+              data-testid="button-new-shift"
+            >
+              <Play className="h-4 w-4 mr-2" />
+              Novo Plantão
+            </Button>
+            <Button
+              variant="ghost"
               size="sm"
               onClick={() => signOut({ callbackUrl: "/login" })}
               data-testid="button-logout"
@@ -138,18 +147,6 @@ export default function DashboardPage() {
               <p className="text-3xl font-bold text-primary" data-testid="stat-goals">85%</p>
             </CardContent>
           </Card>
-        </div>
-
-        <div className="mb-8">
-          <Button
-            size="lg"
-            onClick={handleOpenShiftModal}
-            className="w-full md:w-auto"
-            data-testid="button-new-shift"
-          >
-            <Play className="h-5 w-5 mr-2" />
-            Iniciar Novo Plantão
-          </Button>
         </div>
 
         <div>
