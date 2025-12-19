@@ -59,13 +59,15 @@ export function FileUpload({ patientId, type, label, onUploadComplete }: FileUpl
     setProgress(0);
     setError(null);
 
+    let progressInterval: NodeJS.Timeout | null = null;
+
     try {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("patientId", patientId);
       formData.append("type", type);
 
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => Math.min(prev + 10, 90));
       }, 100);
 
@@ -73,8 +75,6 @@ export function FileUpload({ patientId, type, label, onUploadComplete }: FileUpl
         method: "POST",
         body: formData,
       });
-
-      clearInterval(progressInterval);
 
       if (!response.ok) {
         const data = await response.json();
@@ -88,6 +88,7 @@ export function FileUpload({ patientId, type, label, onUploadComplete }: FileUpl
     } catch (err: any) {
       setError(err.message || "Erro ao fazer upload");
     } finally {
+      if (progressInterval) clearInterval(progressInterval);
       setIsUploading(false);
     }
   };
