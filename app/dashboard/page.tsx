@@ -2,12 +2,12 @@
 
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, FileText, Target, LogOut, Loader2, Play, Bed } from "lucide-react";
-import Link from "next/link";
+import { Activity, Users, FileText, Target, LogOut, Loader2, Bed } from "lucide-react";
+import { WelcomeShiftDialog } from "@/components/welcome-shift-dialog";
 
 const mockPatients = [
   {
@@ -36,12 +36,29 @@ const mockPatients = [
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [hasCheckedShift, setHasCheckedShift] = useState(false);
 
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
     }
   }, [status, router]);
+
+  useEffect(() => {
+    if (status === "authenticated" && session && !hasCheckedShift) {
+      const dismissed = sessionStorage.getItem("shiftModalDismissed");
+      if (!dismissed) {
+        setShowWelcomeModal(true);
+      }
+      setHasCheckedShift(true);
+    }
+  }, [status, session, hasCheckedShift]);
+
+  const handleCloseModal = () => {
+    sessionStorage.setItem("shiftModalDismissed", "true");
+    setShowWelcomeModal(false);
+  };
 
   if (status === "loading") {
     return (
@@ -119,14 +136,6 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="mb-8">
-          <Link href="/plantao/iniciar">
-            <Button size="lg" className="w-full md:w-auto" data-testid="button-new-shift">
-              <Play className="h-5 w-5 mr-2" />
-              Iniciar Novo Plantão
-            </Button>
-          </Link>
-        </div>
 
         <div>
           <h2 className="text-xl font-semibold mb-4">Pacientes na UTI</h2>
@@ -158,6 +167,12 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
+
+      <WelcomeShiftDialog
+        userName={session.user.name?.split(" ")[0] || "Doutor"}
+        open={showWelcomeModal}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 }

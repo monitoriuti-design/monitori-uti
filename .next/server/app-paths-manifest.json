@@ -1,5 +1,4 @@
 {
   "/plantao/iniciar/page": "app/plantao/iniciar/page.js",
-  "/api/patients/route": "app/api/patients/route.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
+  "/api/patients/route": "app/api/patients/route.js"
 }
