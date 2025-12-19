@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -64,6 +65,9 @@ export function WelcomeShiftDialog({
           <DialogTitle className="text-xl text-center">
             Seja bem-vindo Dr. {userName}, vamos iniciar nosso plantão?
           </DialogTitle>
+          <DialogDescription className="text-center text-muted-foreground">
+            Escolha como deseja começar seu plantão
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3 mt-4">
