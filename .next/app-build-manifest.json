@@ -11,10 +11,10 @@
       "static/css/app/layout.css",
       "static/chunks/app/layout.js"
     ],
-    "/plantao/pacientes/[id]/page": [
+    "/login/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/plantao/pacientes/[id]/page.js"
+      "static/chunks/app/login/page.js"
     ]
   }
 }
