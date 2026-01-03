@@ -1,5 +1,6 @@
 {
-  "/dashboard/page": "app/dashboard/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/patients/route": "app/api/patients/route.js"
+  "/dashboard/page": "app/dashboard/page.js",
+  "/plantao/pacientes/[id]/page": "app/plantao/pacientes/[id]/page.js",
+  "/api/patients/[id]/route": "app/api/patients/[id]/route.js"
 }
