@@ -21,6 +21,8 @@ interface ParsedResult {
   documentId: string;
   fileName: string;
   data: Record<string, any> | null;
+  patientId?: number;
+  patient?: { id: number; name: string; bed: string };
   error?: string;
 }
 
@@ -68,10 +70,11 @@ export default function EvolucoesPage() {
 
   const parseDocument = async (documentId: string, fileName: string): Promise<ParsedResult> => {
     try {
+      const shiftId = sessionStorage.getItem("currentShiftId");
       const response = await fetch("/api/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ documentId }),
+        body: JSON.stringify({ documentId, shiftId }),
       });
 
       const result = await response.json();
@@ -80,7 +83,13 @@ export default function EvolucoesPage() {
         return { documentId, fileName, data: null, error: result.error };
       }
 
-      return { documentId, fileName, data: result.data };
+      return { 
+        documentId, 
+        fileName, 
+        data: result.data,
+        patientId: result.patientId,
+        patient: result.patient,
+      };
     } catch (err: any) {
       return { documentId, fileName, data: null, error: err.message };
     }
@@ -147,7 +156,16 @@ export default function EvolucoesPage() {
   };
 
   const handleContinue = () => {
-    router.push("/dashboard");
+    const firstPatient = parsedResults.find(r => r.patientId);
+    if (firstPatient?.patientId) {
+      router.push(`/plantao/pacientes/${firstPatient.patientId}`);
+    } else {
+      router.push("/dashboard");
+    }
+  };
+
+  const handleViewPatient = (patientId: number) => {
+    router.push(`/plantao/pacientes/${patientId}`);
   };
 
   const removeFile = (index: number) => {
@@ -291,17 +309,30 @@ export default function EvolucoesPage() {
             {parsedResults.map((result, index) => (
               <Card key={index}>
                 <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <CardTitle className="text-base flex items-center gap-2">
                       <FileText className="h-4 w-4" />
                       {result.fileName}
                     </CardTitle>
-                    {result.data && (
-                      <Button variant="ghost" size="sm" data-testid={`button-edit-${index}`}>
-                        <Edit className="h-4 w-4 mr-1" />
-                        Editar
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {result.patient && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => handleViewPatient(result.patientId!)}
+                          data-testid={`button-view-patient-${index}`}
+                        >
+                          Ver {result.patient.name.split(" ")[0]}
+                          <ArrowRight className="h-4 w-4 ml-1" />
+                        </Button>
+                      )}
+                      {result.data && (
+                        <Button variant="ghost" size="sm" data-testid={`button-edit-${index}`}>
+                          <Edit className="h-4 w-4 mr-1" />
+                          Editar
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>

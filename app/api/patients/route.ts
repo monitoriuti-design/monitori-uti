@@ -1,11 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const searchParams = request.nextUrl.searchParams;
+    const shiftId = searchParams.get("shiftId");
+
     const patients = await prisma.patient.findMany({
+      where: shiftId ? {
+        documents: {
+          some: { shiftId: shiftId }
+        }
+      } : undefined,
       orderBy: { createdAt: "desc" },
+      include: {
+        documents: {
+          include: { parsedData: true },
+          orderBy: { uploadedAt: "desc" },
+          take: 1,
+        },
+      },
     });
+
     return NextResponse.json(patients);
   } catch (error) {
     console.error("Error fetching patients:", error);

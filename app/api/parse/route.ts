@@ -7,7 +7,7 @@ import path from "path";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { documentId } = body;
+    const { documentId, shiftId } = body;
 
     if (!documentId) {
       return NextResponse.json(
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
 
     const document = await prisma.document.findUnique({
       where: { id: documentId },
-      include: { parsedData: true },
+      include: { parsedData: true, patient: true },
     });
 
     if (!document) {
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         data: document.parsedData.data,
+        patientId: document.patientId,
         cached: true,
       });
     }
@@ -68,6 +69,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    let patientId = document.patientId;
+
+    if (documentType === "EVOLUTION" && !patientId && extractedData.identificacao) {
+      const patientName = extractedData.identificacao.nome_paciente || "Paciente Desconhecido";
+      const bed = extractedData.identificacao.leito || "Sem Leito";
+      
+      const existingPatient = await prisma.patient.findFirst({
+        where: {
+          name: patientName,
+          bed: bed,
+        },
+      });
+
+      if (existingPatient) {
+        patientId = existingPatient.id;
+      } else {
+        const newPatient = await prisma.patient.create({
+          data: {
+            name: patientName,
+            bed: bed,
+            admissionDate: new Date(),
+          },
+        });
+        patientId = newPatient.id;
+      }
+
+      await prisma.document.update({
+        where: { id: document.id },
+        data: { 
+          patientId: patientId,
+          shiftId: shiftId || document.shiftId,
+        },
+      });
+    }
+
     const parsedData = await prisma.parsedData.create({
       data: {
         documentId: document.id,
@@ -75,10 +111,16 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    const patient = patientId ? await prisma.patient.findUnique({
+      where: { id: patientId },
+    }) : null;
+
     return NextResponse.json({
       success: true,
       data: parsedData.data,
       parsedDataId: parsedData.id,
+      patientId: patientId,
+      patient: patient,
     });
   } catch (error: any) {
     console.error("Error parsing document:", error);

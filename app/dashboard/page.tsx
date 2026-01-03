@@ -6,39 +6,28 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Users, FileText, Target, LogOut, Loader2, Bed, Play, Trophy, Flame, Star } from "lucide-react";
+import { Activity, Users, FileText, Target, LogOut, Loader2, Bed, Play, Trophy, Flame, Star, UserRoundX } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { WelcomeShiftDialog } from "@/components/welcome-shift-dialog";
 
-const mockPatients = [
-  {
-    id: 1,
-    name: "Maria Silva Santos",
-    bed: "UTI-01",
-    status: "Crítico",
-    lastEvolution: "19/12/2024 - 08:30",
-  },
-  {
-    id: 2,
-    name: "João Pedro Oliveira",
-    bed: "UTI-02",
-    status: "Estável",
-    lastEvolution: "19/12/2024 - 07:45",
-  },
-  {
-    id: 3,
-    name: "Ana Carolina Lima",
-    bed: "UTI-03",
-    status: "Estável",
-    lastEvolution: "18/12/2024 - 22:00",
-  },
-];
+interface PatientWithDocs {
+  id: number;
+  name: string;
+  bed: string;
+  admissionDate: string;
+  documents?: Array<{
+    uploadedAt: string;
+    parsedData?: { data: Record<string, any> };
+  }>;
+}
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [hasCheckedShift, setHasCheckedShift] = useState(false);
+  const [patients, setPatients] = useState<PatientWithDocs[]>([]);
+  const [loadingPatients, setLoadingPatients] = useState(true);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -56,6 +45,26 @@ export default function DashboardPage() {
       setHasCheckedShift(true);
     }
   }, [status, session, hasCheckedShift]);
+
+  useEffect(() => {
+    async function fetchPatients() {
+      try {
+        const response = await fetch("/api/patients");
+        if (response.ok) {
+          const data = await response.json();
+          setPatients(data);
+        }
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+      } finally {
+        setLoadingPatients(false);
+      }
+    }
+
+    if (status === "authenticated") {
+      fetchPatients();
+    }
+  }, [status]);
 
   const handleCloseModal = () => {
     setShowWelcomeModal(false);
@@ -196,32 +205,67 @@ export default function DashboardPage() {
 
         <div>
           <h2 className="text-xl font-semibold mb-4">Pacientes na UTI</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {mockPatients.map((patient) => (
-              <Card key={patient.id} className="hover-elevate" data-testid={`card-patient-${patient.id}`}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base">{patient.name}</CardTitle>
-                    <Badge
-                      variant={patient.status === "Crítico" ? "destructive" : "secondary"}
-                      data-testid={`badge-status-${patient.id}`}
-                    >
-                      {patient.status}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                    <Bed className="h-4 w-4" />
-                    <span>{patient.bed}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Última evolução: {patient.lastEvolution}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {loadingPatients ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : patients.length === 0 ? (
+            <Card>
+              <CardContent className="pt-6 text-center">
+                <UserRoundX className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                <p className="text-lg font-medium mb-2">Nenhum paciente cadastrado</p>
+                <p className="text-muted-foreground mb-4">
+                  Inicie um plantao e envie evolucoes para ver seus pacientes aqui.
+                </p>
+                <Button onClick={handleOpenShiftModal} data-testid="button-start-shift-empty">
+                  <Play className="h-4 w-4 mr-2" />
+                  Iniciar Plantao
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {patients.map((patient) => {
+                const lastDoc = patient.documents?.[0];
+                const lastEvolutionDate = lastDoc 
+                  ? new Date(lastDoc.uploadedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+                  : "Sem evolucao";
+                const hasEvolution = !!lastDoc?.parsedData;
+                
+                return (
+                  <Card 
+                    key={patient.id} 
+                    className="hover-elevate cursor-pointer" 
+                    onClick={() => router.push(`/plantao/pacientes/${patient.id}`)}
+                    data-testid={`card-patient-${patient.id}`}
+                  >
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <CardTitle className="text-base" data-testid={`text-patient-name-${patient.id}`}>
+                          {patient.name}
+                        </CardTitle>
+                        <Badge
+                          variant={hasEvolution ? "secondary" : "outline"}
+                          data-testid={`badge-status-${patient.id}`}
+                        >
+                          {hasEvolution ? "Com evolucao" : "Pendente"}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                        <Bed className="h-4 w-4" />
+                        <span>{patient.bed}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Ultima evolucao: {lastEvolutionDate}
+                      </p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </main>
 

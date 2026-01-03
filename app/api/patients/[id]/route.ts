@@ -17,6 +17,12 @@ export async function GET(
 
     const patient = await prisma.patient.findUnique({
       where: { id },
+      include: {
+        documents: {
+          include: { parsedData: true },
+          orderBy: { uploadedAt: "desc" },
+        },
+      },
     });
 
     if (!patient) {
