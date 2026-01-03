@@ -1,6 +1,5 @@
 {
   "/dashboard/page": "app/dashboard/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/login/page": "app/login/page.js",
   "/api/patients/route": "app/api/patients/route.js"
 }

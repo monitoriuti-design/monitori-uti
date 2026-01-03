@@ -89,6 +89,11 @@ function convertToItems(data: Record<string, any> | null): Array<{ label: string
     }));
 }
 
+function generateNarrative(items: Array<{ label: string; value: string }>): string {
+  if (items.length === 0) return "";
+  return items.map(item => `${item.label}: ${item.value}`).join(". ") + ".";
+}
+
 const priorityConfig = {
   high: { label: "Alta", className: "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800" },
   medium: { label: "Media", className: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800" },
@@ -267,27 +272,52 @@ export default function PatientEvolutionPage() {
 
               {showNarrative ? (
                 <>
-                  {evolutionData.neuro_narrativa && (
-                    <NarrativeEvolutionSection title="NEUROLOGICO" icon={Brain} narrative={evolutionData.neuro_narrativa} />
+                  {(evolutionData.neuro_narrativa || neuroItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="NEUROLOGICO" 
+                      icon={Brain} 
+                      narrative={evolutionData.neuro_narrativa || generateNarrative(neuroItems)} 
+                    />
                   )}
-                  {evolutionData.acv_narrativa && (
-                    <NarrativeEvolutionSection title="CARDIOVASCULAR" icon={HeartPulse} narrative={evolutionData.acv_narrativa} />
+                  {(evolutionData.acv_narrativa || acvItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="CARDIOVASCULAR" 
+                      icon={HeartPulse} 
+                      narrative={evolutionData.acv_narrativa || generateNarrative(acvItems)} 
+                    />
                   )}
-                  {evolutionData.ar_narrativa && (
-                    <NarrativeEvolutionSection title="RESPIRATORIO" icon={Activity} narrative={evolutionData.ar_narrativa} />
+                  {(evolutionData.ar_narrativa || arItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="RESPIRATORIO" 
+                      icon={Activity} 
+                      narrative={evolutionData.ar_narrativa || generateNarrative(arItems)} 
+                    />
                   )}
-                  {evolutionData.tgu_narrativa && (
-                    <NarrativeEvolutionSection title="RENAL" icon={Thermometer} narrative={evolutionData.tgu_narrativa} />
+                  {(evolutionData.tgu_narrativa || tguItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="RENAL" 
+                      icon={Thermometer} 
+                      narrative={evolutionData.tgu_narrativa || generateNarrative(tguItems)} 
+                    />
                   )}
-                  {evolutionData.tgi_narrativa && (
-                    <NarrativeEvolutionSection title="GASTROINTESTINAL" icon={Activity} narrative={evolutionData.tgi_narrativa} />
+                  {(evolutionData.tgi_narrativa || tgiItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="GASTROINTESTINAL" 
+                      icon={Activity} 
+                      narrative={evolutionData.tgi_narrativa || generateNarrative(tgiItems)} 
+                    />
                   )}
-                  {evolutionData.infecto_narrativa && (
-                    <NarrativeEvolutionSection title="INFECTOLOGIA" icon={Thermometer} narrative={evolutionData.infecto_narrativa} />
+                  {(evolutionData.infecto_narrativa || infectoItems.length > 0) && (
+                    <NarrativeEvolutionSection 
+                      title="INFECTOLOGIA" 
+                      icon={Thermometer} 
+                      narrative={evolutionData.infecto_narrativa || generateNarrative(infectoItems)} 
+                    />
                   )}
-                  {!evolutionData.neuro_narrativa && !evolutionData.acv_narrativa && (
+                  {neuroItems.length === 0 && acvItems.length === 0 && arItems.length === 0 && 
+                   tguItems.length === 0 && tgiItems.length === 0 && infectoItems.length === 0 && (
                     <p className="text-sm text-muted-foreground text-center py-4">
-                      Dados narrativos nao disponiveis. Use a visualizacao em lista.
+                      Nenhum dado de evolucao disponivel.
                     </p>
                   )}
                 </>
