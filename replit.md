@@ -39,10 +39,23 @@ Preferred communication style: Simple, everyday language.
 ### API Structure
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
-| `/api/patients` | GET, POST | List and create patients |
-| `/api/patients/[id]` | GET, PATCH | Get and update individual patient |
+| `/api/patients` | GET, POST | List patients (with documents/evolutions) and create patients |
+| `/api/patients/[id]` | GET, PATCH | Get patient with all documents/parsed data, update patient |
 | `/api/users` | GET, POST | User management |
+| `/api/upload` | POST | Upload document files (PDF/Word) |
+| `/api/parse` | POST | Parse uploaded document with Claude AI, auto-creates patient from evolution |
 | `/api/evolution` | POST | Generate AI medical evolutions |
+| `/api/shifts` | POST | Start a new shift session |
+
+### MVP Flow
+1. User logs in → Dashboard shows with Welcome Modal
+2. Modal offers 3 options: PDF upload, Word upload, Manual entry
+3. User selects PDF upload → Redirects to /plantao/evolucoes?tipo=pdf
+4. User uploads evolution PDF → Claude AI extracts structured data
+5. Patient is auto-created from extracted identification (name, bed)
+6. User clicks "Ver Paciente" or "Continuar" → Patient evolution page
+7. Patient evolution page shows: Resumo, Sistemas, Laboratorio, Medicacoes tabs
+8. Dashboard shows real patients from database with clickable cards
 
 ### Path Aliases
 - `@/*` - Root directory
