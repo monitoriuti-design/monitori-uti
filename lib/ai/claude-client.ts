@@ -2,6 +2,8 @@ import { anthropic } from "@/lib/anthropic";
 
 const EVOLUTION_EXTRACTION_PROMPT = `Você é um especialista em extração de dados de evoluções médicas de UTI brasileira.
 
+IMPORTANTE: Você deve extrair TANTO os dados estruturados QUANTO o texto narrativo INTEGRAL de cada seção do documento.
+
 ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
 
 {
@@ -9,10 +11,15 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "nome_paciente": "string ou null",
     "leito": "string ou null",
     "data_evolucao": "DD/MM/YYYY",
-    "dias_internacao": "number ou null"
+    "dias_internacao": "number ou null",
+    "idade": "number ou null",
+    "sexo": "string ou null",
+    "registro": "string ou null",
+    "diagnostico_principal": "string ou null"
   },
+  "historico_admissao": "COPIE AQUI O TEXTO INTEGRAL da história de admissão/motivo da internação exatamente como está no documento",
   "lista_problemas": [
-    {"numero": "P1", "descricao": "PROBLEMA", "detalhes": "string ou null"}
+    {"numero": "P1", "descricao": "PROBLEMA", "detalhes": "string ou null", "priority": "high/medium/low"}
   ],
   "neuro": {
     "sedacao": "nome do sedativo ou null",
@@ -24,6 +31,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "convulsoes": "boolean",
     "analgesia": "string ou null"
   },
+  "neuro_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção neurológica exatamente como está no documento",
   "acv": {
     "estabilidade": "estável/instável/compensado",
     "dva_nome": "noradrenalina/dobutamina/etc ou null",
@@ -35,6 +43,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "ausculta": "BRNF 2T SS ou null",
     "sangramento": "string ou null"
   },
+  "acv_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção cardiovascular exatamente como está no documento",
   "ar": {
     "via_aerea": "VE/TOT/TQT",
     "modo_vm": "PSV/PCV/VCV ou null",
@@ -44,6 +53,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "ausculta": "MVBD sem RA",
     "secrecao": "string ou null"
   },
+  "ar_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção respiratória exatamente como está no documento",
   "infecto": {
     "temperatura": "afebril/subfebril/febril",
     "temp_max": "XX.X°C ou null",
@@ -54,6 +64,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "leucocitos": "XXXX ou null",
     "culturas": "string ou null"
   },
+  "infecto_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção infectologia exatamente como está no documento",
   "tgi": {
     "dieta_via": "SNE/SOE/oral/zero",
     "dieta_aceitacao": "boa/regular/ruim/null",
@@ -62,6 +73,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "rha": "presente/ausente/diminuído",
     "dejecoes": "presente/ausente"
   },
+  "tgi_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção gastrointestinal exatamente como está no documento",
   "tgu": {
     "diurese_via": "SVD/espontânea",
     "diurese_volume": "XXXml/24h ou null",
@@ -72,6 +84,7 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
     "balanco_hidrico": "+/-XXXml ou null",
     "ira_kdigo": "null/1/2/3"
   },
+  "tgu_narrativa": "COPIE AQUI O TEXTO INTEGRAL da seção renal/geniturinária exatamente como está no documento",
   "ext": {
     "perfusao": "boa/regular/ruim",
     "temperatura_ext": "quentes/frias",
@@ -99,6 +112,12 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
       "pcr": "XX"
     }
   ],
+  "laboratorio_condensado": [
+    {"date": "DD/MM/YYYY", "results": "HB X HT X LEUCO X PLQ X MIL CR X UR X K X NA X - formato condensado de uma linha"}
+  ],
+  "antimicrobianos": [
+    {"nome": "string", "dose": "string", "via": "EV/VO/SNE", "frequencia": "string", "dia": "DX"}
+  ],
   "medicacoes_continuas": [
     {"nome": "string", "dose": "string", "via": "EV/VO/SNE", "frequencia": "string"}
   ],
@@ -107,7 +126,11 @@ ESTRUTURA DE EXTRAÇÃO - Retorne JSON com estes campos:
   ],
   "alertas": [
     {"tipo": "HIPERCALEMIA/IRA/FEBRE/etc", "valor": "string", "mensagem": "string"}
-  ]
+  ],
+  "responsaveis": {
+    "medico": "Nome do médico (CRM XXXXX) ou null",
+    "enfermeiro": "Nome do enfermeiro (COREN XXXXX) ou null"
+  }
 }
 
 ABREVIAÇÕES COMUNS:
@@ -122,6 +145,8 @@ REGRAS:
 2. Use null para campos não encontrados
 3. Mantenha valores numéricos como números
 4. Identifique alertas críticos (K>6, Cr>2, T>38.5, etc)
+5. Para campos *_narrativa: COPIE O TEXTO EXATAMENTE como aparece no documento, sem modificar
+6. Para laboratorio_condensado: formate os exames em uma única linha no padrão "HB X HT X LEUCO X..."
 
 Retorne APENAS o JSON válido, sem texto adicional.`;
 
