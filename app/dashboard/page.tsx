@@ -230,7 +230,7 @@ export default function DashboardPage() {
                 const lastEvolutionDate = lastDoc 
                   ? new Date(lastDoc.uploadedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
                   : "Sem evolucao";
-                const hasEvolution = !!lastDoc?.parsedData;
+                const hasEvolution = patient.documents?.some(d => d.parsedData) || false;
                 
                 return (
                   <Card 

@@ -2,26 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ArrowLeft,
-  Bed,
-  Calendar,
   FileText,
   Activity,
   Brain,
   Heart,
   Wind,
   Thermometer,
-  Pill,
   Droplets,
   AlertTriangle,
   Loader2,
+  User,
 } from "lucide-react";
+import { PatientHeader } from "@/components/evolution/PatientHeader";
+import { ProblemsList } from "@/components/evolution/ProblemsList";
+import { EvolutionSection } from "@/components/evolution/EvolutionSection";
+import { MedicationList } from "@/components/evolution/MedicationList";
+import { LabResults } from "@/components/evolution/LabResults";
+import { MedicalHistory } from "@/components/evolution/MedicalHistory";
 
 interface PatientData {
   id: number;
@@ -45,7 +49,12 @@ interface EvolutionData {
     leito?: string;
     data_evolucao?: string;
     dias_internacao?: number;
+    idade?: number;
+    sexo?: string;
+    registro?: string;
+    diagnostico_principal?: string;
   };
+  historico_admissao?: string;
   lista_problemas?: Array<{ numero: string; descricao: string; detalhes?: string }>;
   neuro?: Record<string, any>;
   acv?: Record<string, any>;
@@ -58,44 +67,19 @@ interface EvolutionData {
   profilaxias?: Record<string, any>;
   laboratorio?: Array<Record<string, any>>;
   medicacoes_continuas?: Array<Record<string, any>>;
+  antimicrobianos?: Array<Record<string, any>>;
   intercorrencias?: Array<Record<string, any>>;
   alertas?: Array<{ tipo: string; valor: string; mensagem: string }>;
 }
 
-function SystemCard({ title, icon: Icon, data, colorClass }: { 
-  title: string; 
-  icon: any; 
-  data: Record<string, any> | null; 
-  colorClass: string;
-}) {
-  if (!data) return null;
-  
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm flex items-center gap-2">
-          <Icon className={`h-4 w-4 ${colorClass}`} />
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-1 text-sm">
-          {Object.entries(data).map(([key, value]) => {
-            if (value === null || value === undefined) return null;
-            const formattedKey = key.replace(/_/g, " ");
-            return (
-              <div key={key} className="flex justify-between gap-2">
-                <span className="text-muted-foreground capitalize">{formattedKey}:</span>
-                <span className="font-medium text-right">
-                  {typeof value === "boolean" ? (value ? "Sim" : "Nao") : String(value)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
-  );
+function convertToItems(data: Record<string, any> | null): Array<{ label: string; value: string; status?: 'normal' | 'alert' | 'warning' }> {
+  if (!data) return [];
+  return Object.entries(data)
+    .filter(([_, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key, value]) => ({
+      label: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      value: typeof value === 'boolean' ? (value ? 'Sim' : 'Nao') : String(value),
+    }));
 }
 
 export default function PatientEvolutionPage() {
@@ -131,7 +115,10 @@ export default function PatientEvolutionPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">Carregando dados do paciente...</p>
+        </div>
       </div>
     );
   }
@@ -154,45 +141,58 @@ export default function PatientEvolutionPage() {
     );
   }
 
-  const latestEvolution = patient.documents.find(d => d.type === "EVOLUTION" && d.parsedData);
+  const latestEvolution = patient.documents.find(d => d.parsedData);
   const evolutionData: EvolutionData | null = latestEvolution?.parsedData?.data as EvolutionData || null;
+
+  const patientInfo = {
+    name: evolutionData?.identificacao?.nome_paciente || patient.name,
+    bed: evolutionData?.identificacao?.leito || patient.bed,
+    age: evolutionData?.identificacao?.idade,
+    gender: evolutionData?.identificacao?.sexo,
+    record: evolutionData?.identificacao?.registro,
+    admissionDate: evolutionData?.identificacao?.data_evolucao || new Date(patient.admissionDate).toLocaleDateString("pt-BR"),
+    diagnosis: evolutionData?.identificacao?.diagnostico_principal,
+    daysAdmitted: evolutionData?.identificacao?.dias_internacao,
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} data-testid="button-back-header">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div>
-              <h1 className="text-xl font-bold" data-testid="text-patient-name">{patient.name}</h1>
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Bed className="h-4 w-4" />
-                  {patient.bed}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {evolutionData?.identificacao?.dias_internacao 
-                    ? `D${evolutionData.identificacao.dias_internacao}` 
-                    : new Date(patient.admissionDate).toLocaleDateString("pt-BR")}
-                </span>
+      <header className="bg-card border-b sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" onClick={() => router.back()} data-testid="button-back-header">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                <Activity className="w-6 h-6 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold">Monitori</h1>
+                <p className="text-xs text-muted-foreground">Assistente Pessoal de UTI</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              {evolutionData?.alertas && evolutionData.alertas.length > 0 && (
+                <Badge variant="destructive" className="gap-1">
+                  <AlertTriangle className="h-3 w-3" />
+                  {evolutionData.alertas.length} alerta(s)
+                </Badge>
+              )}
+              <span className="text-sm text-muted-foreground">
+                {new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
+              </span>
+              <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                <User className="w-4 h-4 text-muted-foreground" />
               </div>
             </div>
           </div>
-          {evolutionData?.alertas && evolutionData.alertas.length > 0 && (
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
-              <span className="text-sm text-destructive font-medium">
-                {evolutionData.alertas.length} alerta(s)
-              </span>
-            </div>
-          )}
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-6">
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        <PatientHeader patient={patientInfo} />
+
         {!evolutionData ? (
           <Card>
             <CardContent className="pt-6 text-center">
@@ -204,27 +204,27 @@ export default function PatientEvolutionPage() {
             </CardContent>
           </Card>
         ) : (
-          <Tabs defaultValue="resumo" className="space-y-6">
-            <TabsList className="flex-wrap">
-              <TabsTrigger value="resumo" data-testid="tab-resumo">Resumo</TabsTrigger>
-              <TabsTrigger value="sistemas" data-testid="tab-sistemas">Sistemas</TabsTrigger>
-              <TabsTrigger value="laboratorio" data-testid="tab-laboratorio">Laboratorio</TabsTrigger>
-              <TabsTrigger value="medicacoes" data-testid="tab-medicacoes">Medicacoes</TabsTrigger>
+          <Tabs defaultValue="evolution" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+              <TabsTrigger value="evolution" data-testid="tab-evolucao">Evolucao</TabsTrigger>
+              <TabsTrigger value="problems" data-testid="tab-problemas">Problemas</TabsTrigger>
+              <TabsTrigger value="exams" data-testid="tab-exames">Exames</TabsTrigger>
+              <TabsTrigger value="medications" data-testid="tab-medicacoes">Medicacoes</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="resumo" className="space-y-6">
+            <TabsContent value="evolution" className="space-y-6">
               {evolutionData.alertas && evolutionData.alertas.length > 0 && (
                 <Card className="border-destructive">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm flex items-center gap-2 text-destructive">
-                      <AlertTriangle className="h-4 w-4" />
-                      Alertas Criticos
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-5">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-destructive/10 rounded-lg flex items-center justify-center border border-destructive/20">
+                        <AlertTriangle className="w-5 h-5 text-destructive" />
+                      </div>
+                      <h3 className="font-semibold text-destructive">Alertas Criticos</h3>
+                    </div>
                     <div className="space-y-2">
                       {evolutionData.alertas.map((alerta, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
+                        <div key={idx} className="flex items-center gap-2 p-2 bg-destructive/5 rounded-md">
                           <Badge variant="destructive">{alerta.tipo}</Badge>
                           <span className="text-sm">{alerta.mensagem}</span>
                         </div>
@@ -234,179 +234,128 @@ export default function PatientEvolutionPage() {
                 </Card>
               )}
 
-              {evolutionData.lista_problemas && evolutionData.lista_problemas.length > 0 && (
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Lista de Problemas</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {evolutionData.lista_problemas.map((problema, idx) => (
-                        <div key={idx} className="flex gap-2">
-                          <Badge variant="outline">{problema.numero}</Badge>
-                          <div>
-                            <span className="font-medium">{problema.descricao}</span>
-                            {problema.detalhes && (
-                              <p className="text-sm text-muted-foreground">{problema.detalhes}</p>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+              {evolutionData.historico_admissao && (
+                <MedicalHistory content={evolutionData.historico_admissao} />
               )}
-
-              {evolutionData.dispositivos && evolutionData.dispositivos.length > 0 && (
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Dispositivos</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      {evolutionData.dispositivos.map((disp, idx) => (
-                        <Badge key={idx} variant="secondary">{disp}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {evolutionData.profilaxias && (
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Profilaxias</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-1 text-sm">
-                      {Object.entries(evolutionData.profilaxias).map(([key, value]) => (
-                        value && (
-                          <div key={key} className="flex justify-between gap-2">
-                            <span className="text-muted-foreground uppercase">{key}:</span>
-                            <span className="font-medium">{String(value)}</span>
-                          </div>
-                        )
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-
-            <TabsContent value="sistemas" className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <SystemCard 
-                  title="Neurologico" 
-                  icon={Brain} 
-                  data={evolutionData.neuro || null} 
-                  colorClass="text-purple-500" 
+              
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <EvolutionSection
+                  title="Neurologico"
+                  icon={Brain}
+                  items={convertToItems(evolutionData.neuro)}
+                  color="purple"
                 />
-                <SystemCard 
-                  title="Cardiovascular" 
-                  icon={Heart} 
-                  data={evolutionData.acv || null} 
-                  colorClass="text-red-500" 
+                <EvolutionSection
+                  title="Cardiovascular"
+                  icon={Heart}
+                  items={convertToItems(evolutionData.acv)}
+                  color="red"
                 />
-                <SystemCard 
-                  title="Respiratorio" 
-                  icon={Wind} 
-                  data={evolutionData.ar || null} 
-                  colorClass="text-blue-500" 
+                <EvolutionSection
+                  title="Respiratorio"
+                  icon={Wind}
+                  items={convertToItems(evolutionData.ar)}
+                  color="blue"
                 />
-                <SystemCard 
-                  title="Infeccioso" 
-                  icon={Thermometer} 
-                  data={evolutionData.infecto || null} 
-                  colorClass="text-orange-500" 
+                <EvolutionSection
+                  title="Infectologia"
+                  icon={Thermometer}
+                  items={convertToItems(evolutionData.infecto)}
+                  color="orange"
                 />
-                <SystemCard 
-                  title="Gastrointestinal" 
-                  icon={Pill} 
-                  data={evolutionData.tgi || null} 
-                  colorClass="text-green-500" 
+                <EvolutionSection
+                  title="Gastrointestinal"
+                  icon={Activity}
+                  items={convertToItems(evolutionData.tgi)}
+                  color="green"
                 />
-                <SystemCard 
-                  title="Geniturinario" 
-                  icon={Droplets} 
-                  data={evolutionData.tgu || null} 
-                  colorClass="text-yellow-500" 
-                />
-                <SystemCard 
-                  title="Extremidades" 
-                  icon={Activity} 
-                  data={evolutionData.ext || null} 
-                  colorClass="text-pink-500" 
+                <EvolutionSection
+                  title="Geniturinario"
+                  icon={Droplets}
+                  items={convertToItems(evolutionData.tgu)}
+                  color="yellow"
                 />
               </div>
-            </TabsContent>
 
-            <TabsContent value="laboratorio" className="space-y-4">
-              {evolutionData.laboratorio && evolutionData.laboratorio.length > 0 ? (
-                <ScrollArea className="h-[500px]">
-                  <div className="space-y-4">
-                    {evolutionData.laboratorio.map((lab, idx) => (
-                      <Card key={idx}>
-                        <CardHeader className="pb-2">
-                          <CardTitle className="text-sm">
-                            Exames - {lab.data || "Data nao informada"}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                            {Object.entries(lab).filter(([key]) => key !== "data").map(([key, value]) => (
-                              <div key={key} className="bg-muted/50 p-2 rounded-md">
-                                <span className="text-muted-foreground uppercase text-xs">{key}</span>
-                                <p className="font-medium">{String(value)}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
+              {evolutionData.dispositivos && evolutionData.dispositivos.length > 0 && (
+                <Card className="p-5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                      <Activity className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                    <h3 className="font-semibold">Dispositivos</h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {evolutionData.dispositivos.map((disp, idx) => (
+                      <Badge key={idx} variant="secondary">{disp}</Badge>
                     ))}
                   </div>
-                </ScrollArea>
+                </Card>
+              )}
+            </TabsContent>
+
+            <TabsContent value="problems">
+              {evolutionData.lista_problemas && evolutionData.lista_problemas.length > 0 ? (
+                <ProblemsList problems={evolutionData.lista_problemas} />
               ) : (
                 <Card>
                   <CardContent className="pt-6 text-center text-muted-foreground">
-                    Sem dados laboratoriais registrados
+                    Nenhum problema listado
                   </CardContent>
                 </Card>
               )}
             </TabsContent>
 
-            <TabsContent value="medicacoes" className="space-y-4">
-              {evolutionData.medicacoes_continuas && evolutionData.medicacoes_continuas.length > 0 ? (
-                <ScrollArea className="h-[500px]">
-                  <div className="space-y-2">
-                    {evolutionData.medicacoes_continuas.map((med, idx) => (
-                      <Card key={idx}>
-                        <CardContent className="py-3">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-2">
-                              <Pill className="h-4 w-4 text-primary" />
-                              <span className="font-medium">{med.nome}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <Badge variant="outline">{med.dose}</Badge>
-                              <Badge variant="secondary">{med.via}</Badge>
-                              <span>{med.frequencia}</span>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </ScrollArea>
-              ) : (
-                <Card>
-                  <CardContent className="pt-6 text-center text-muted-foreground">
-                    Sem medicacoes registradas
-                  </CardContent>
-                </Card>
-              )}
+            <TabsContent value="exams">
+              <ScrollArea className="h-[600px]">
+                {evolutionData.laboratorio && evolutionData.laboratorio.length > 0 ? (
+                  <LabResults results={evolutionData.laboratorio} />
+                ) : (
+                  <Card>
+                    <CardContent className="pt-6 text-center text-muted-foreground">
+                      Sem dados laboratoriais registrados
+                    </CardContent>
+                  </Card>
+                )}
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="medications" className="space-y-6">
+              <ScrollArea className="h-[600px]">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {evolutionData.antimicrobianos && evolutionData.antimicrobianos.length > 0 && (
+                    <MedicationList
+                      medications={evolutionData.antimicrobianos}
+                      title="Antimicrobianos"
+                      type="antibiotic"
+                    />
+                  )}
+                  {evolutionData.medicacoes_continuas && evolutionData.medicacoes_continuas.length > 0 && (
+                    <MedicationList
+                      medications={evolutionData.medicacoes_continuas}
+                      title="Prescricoes Regulares"
+                      type="regular"
+                    />
+                  )}
+                </div>
+                {(!evolutionData.antimicrobianos || evolutionData.antimicrobianos.length === 0) && 
+                 (!evolutionData.medicacoes_continuas || evolutionData.medicacoes_continuas.length === 0) && (
+                  <Card>
+                    <CardContent className="pt-6 text-center text-muted-foreground">
+                      Sem medicacoes registradas
+                    </CardContent>
+                  </Card>
+                )}
+              </ScrollArea>
             </TabsContent>
           </Tabs>
         )}
+
+        <div className="mt-8 p-4 bg-card rounded-lg border text-center">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium">Evolucao gerada por IA</span> - Sempre revise os dados antes de utilizar
+          </p>
+        </div>
       </main>
     </div>
   );
