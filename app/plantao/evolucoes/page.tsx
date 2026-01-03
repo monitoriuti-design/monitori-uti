@@ -9,12 +9,9 @@ import {
   Upload, 
   FileText, 
   FileType, 
-  Check, 
   AlertCircle, 
-  ArrowRight,
   Loader2,
-  Brain,
-  Edit
+  Brain
 } from "lucide-react";
 
 interface ParsedResult {
@@ -146,41 +143,27 @@ export default function EvolucoesPage() {
       }
 
       setUploadProgress(100);
+      
+      if (progressInterval) clearInterval(progressInterval);
+      setIsUploading(false);
+      setIsParsing(false);
+
+      const firstPatient = results.find(r => r.patientId);
+      if (firstPatient?.patientId) {
+        router.push(`/plantao/pacientes/${firstPatient.patientId}`);
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       setError(err.message || "Erro ao fazer upload");
-    } finally {
       if (progressInterval) clearInterval(progressInterval);
       setIsUploading(false);
       setIsParsing(false);
     }
   };
 
-  const handleContinue = () => {
-    const firstPatient = parsedResults.find(r => r.patientId);
-    if (firstPatient?.patientId) {
-      router.push(`/plantao/pacientes/${firstPatient.patientId}`);
-    } else {
-      router.push("/dashboard");
-    }
-  };
-
-  const handleViewPatient = (patientId: number) => {
-    router.push(`/plantao/pacientes/${patientId}`);
-  };
-
   const removeFile = (index: number) => {
     setFiles(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const renderExtractedData = (data: Record<string, any>) => {
-    return Object.entries(data).map(([key, value]) => (
-      <div key={key} className="border-b border-border pb-2 last:border-0">
-        <p className="text-xs text-muted-foreground uppercase">{key}</p>
-        <p className="text-sm">
-          {typeof value === "object" ? JSON.stringify(value, null, 2) : String(value)}
-        </p>
-      </div>
-    ));
   };
 
   return (
@@ -285,77 +268,9 @@ export default function EvolucoesPage() {
                 <Upload className="h-4 w-4 mr-2" />
                 Enviar e Processar
               </Button>
-
-              <Button
-                variant="outline"
-                onClick={handleContinue}
-                disabled={parsedResults.length === 0}
-                data-testid="button-continue"
-              >
-                Continuar
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
             </div>
           </CardContent>
         </Card>
-
-        {parsedResults.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              <Brain className="h-5 w-5 text-primary" />
-              Dados Extraídos
-            </h2>
-            
-            {parsedResults.map((result, index) => (
-              <Card key={index}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      {result.fileName}
-                    </CardTitle>
-                    <div className="flex items-center gap-2">
-                      {result.patient && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => handleViewPatient(result.patientId!)}
-                          data-testid={`button-view-patient-${index}`}
-                        >
-                          Ver {result.patient.name.split(" ")[0]}
-                          <ArrowRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      )}
-                      {result.data && (
-                        <Button variant="ghost" size="sm" data-testid={`button-edit-${index}`}>
-                          <Edit className="h-4 w-4 mr-1" />
-                          Editar
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {result.error ? (
-                    <div className="flex items-center gap-2 text-destructive">
-                      <AlertCircle className="h-4 w-4" />
-                      <span className="text-sm">{result.error}</span>
-                    </div>
-                  ) : result.data ? (
-                    <div className="space-y-2">
-                      {renderExtractedData(result.data)}
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span className="text-sm">Processando...</span>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
